@@ -40,21 +40,41 @@
     }
     nav a:hover, nav button:hover { color: #fff; }
     .container { max-width: 1040px; margin: 0 auto; padding: 40px 20px 80px; }
-    .hero { text-align: center; padding: 50px 10px 40px; }
+    .hero { text-align: center; padding: 42px 10px 30px; }
     .hero h1 { font-size: 2.2rem; margin-bottom: 10px; background: linear-gradient(90deg, #b6a6ff, #6ad0ff); -webkit-background-clip: text; color: transparent; }
-    .hero p { color: var(--muted); max-width: 560px; margin: 0 auto; }
-    h2 { font-size: 1.4rem; margin: 40px 0 18px; display: flex; align-items: center; gap: 8px; }
-    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto; }
+    h2 { font-size: 1.4rem; margin: 36px 0 16px; display: flex; align-items: center; gap: 8px; }
+    .guide-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .guide-card {
+      background: rgba(139, 123, 255, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+    }
+    .guide-title { font-weight: 700; font-size: 0.98rem; color: #dce8ff; margin-bottom: 4px; }
+    .tabs, .sub-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
     .tab {
       padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--card); color: var(--muted); cursor: pointer;
     }
     .tab.active { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; border-color: transparent; }
+    .sub-tab {
+      padding: 5px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 0.86rem; cursor: pointer;
+    }
+    .sub-tab.active { background: rgba(88, 184, 255, 0.2); color: #fff; border-color: var(--accent2); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 18px;
       backdrop-filter: blur(8px);
+    }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .kind-tag {
+      flex-shrink: 0; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.74rem; background: rgba(88, 184, 255, 0.16); color: #9de1ff;
     }
     .member-img {
       width: 100%; height: 180px; object-fit: cover;
@@ -62,7 +82,7 @@
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.05);
     }
-    .price-val { font-size: 1.35rem; font-weight: 700; color: #9de1ff; margin: 6px 0; }
+    .price-val { font-size: 1.25rem; font-weight: 700; color: #9de1ff; margin: 8px 0 4px; }
     .muted { color: var(--muted); font-size: 0.88rem; }
     .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     input, select, textarea {
@@ -133,16 +153,41 @@
 <main class="container">
   <section class="hero">
     <h1>✦ 誓约CLUB 陪玩与代打 ✦</h1>
-    <p>第五人格 / 王者荣耀 / 其他游戏 娱乐陪玩、上分车队、代打代肝。点右下角即可联系在线客服预约。</p>
+    <p>第五人格 / 王者荣耀 / 陪玩加成。先看下方 3 秒计费说明，再按游戏和项目筛选；点右下角即可联系客服报单。</p>
   </section>
 
   <section id="prices">
     <h2>✦ 服务价格表</h2>
+
+    <div class="guide-grid">
+      <div class="guide-card">
+        <div class="guide-title">① 陪玩怎么算</div>
+        <div class="muted">按段位/模式计费。若排位带路人队友：1陪1-4 +20%，2陪1-3 +10%，3陪1-2 / 4陪1 无加成；凌晨场等固定价按表。</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-title">② 代打怎么算</div>
+        <div class="muted">按段位、巅峰分、战力或认知分算底价；赛季初、指定英雄、熬夜/通宵/加急会有浮动，以接待报单为准。</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-title">③ 怎么约单</div>
+        <div class="muted">点右下角发送「游戏 + 区服 + 需求（陪玩/代打/代肝）+ 时间段」，客服会为你核对档期与最终报价。</div>
+      </div>
+    </div>
+
     <div class="tabs">
       <button class="tab active" onclick="switchGame('IDV', this)">第五人格 (IDV)</button>
       <button class="tab" onclick="switchGame('HOK', this)">王者荣耀 (HOK)</button>
-      <button class="tab" onclick="switchGame('OTHER', this)">其他</button>
+      <button class="tab" onclick="switchGame('OTHER', this)">加成与规则</button>
     </div>
+
+    <div class="sub-tabs" id="subTabs">
+      <button class="sub-tab active" onclick="switchKind('ALL', this)">全部</button>
+      <button class="sub-tab" onclick="switchKind('PLAY', this)">陪玩</button>
+      <button class="sub-tab" onclick="switchKind('BOOST', this)">代打</button>
+      <button class="sub-tab" onclick="switchKind('GRIND', this)">代肝</button>
+      <button class="sub-tab" onclick="switchKind('ADDON', this)">加成规则</button>
+    </div>
+
     <div class="grid" id="priceGrid"><div class="muted">正在从云端加载价格表...</div></div>
   </section>
 
@@ -202,7 +247,7 @@
     <span style="cursor:pointer;" onclick="toggleChat()">×</span>
   </div>
   <div class="chat-log" id="chatLog">
-    <div class="msg bot">你好呀～想约第五人格、王者荣耀还是其他项目？可以直接告诉我区服和时间哦！</div>
+    <div class="msg bot">你好呀～想约第五人格、王者荣耀还是看加成规则？发我「游戏 + 区服 + 需求 + 时间」就可以啦！</div>
   </div>
   <div class="chat-in">
     <input id="chatInput" placeholder="输入消息..." onkeydown="if(event.key==='Enter')sendChat()" />
@@ -213,6 +258,7 @@
 <script>
   const API_DATA_URL = "https://shiyue-api.mto204762.workers.dev/api/data";
   let currentGame = "IDV";
+  let currentKind = "ALL";
   let adminToken = "";
   let data = { prices: [], members: [] };
 
@@ -226,6 +272,44 @@
     if (/idv|第五人格/i.test(title)) return "IDV";
     if (/hok|王者荣耀|巅峰|战力/i.test(title)) return "HOK";
     return "OTHER";
+  }
+
+  function resolveKind(item) {
+    const text = `${item?.title || ""} ${item?.note || ""}`;
+    if (/加成|1陪1|2陪1|3陪1|4陪1|1p1|2p1|3p1|4p1/i.test(text)) return "ADDON";
+    if (/代肝|周上限|低保|全包/i.test(text)) return "GRIND";
+    if (/代打|认知分|战力|巅峰|段位代打/i.test(text)) return "BOOST";
+    return "PLAY";
+  }
+
+  function kindLabel(kind) {
+    if (kind === "ADDON") return "加成规则";
+    if (kind === "GRIND") return "代肝";
+    if (kind === "BOOST") return "代打";
+    return "陪玩";
+  }
+
+  function humanizePrice(price) {
+    const s = String(price || "").trim();
+    if (!s) return "详询";
+    return s
+      .replace(/后缀\+(\d+\/局)/g, "基础价 +$1")
+      .replace(/求初(\d+)\/中(\d+)\s*·\s*监初(\d+)\/中(\d+)/g, "求生 $1/$2 · 监管 $3/$4（初/中）")
+      .replace(/(\d+)r\/h/gi, "$1元/小时")
+      .replace(/(\d+)r\/局/gi, "$1元/局")
+      .replace(/(\d+(?:\.\d+)?)r\/分/gi, "$1元/分")
+      .replace(/(\d+)r\/星/gi, "$1元/星")
+      .replace(/(\d+)r\/100分/gi, "$1元/100分");
+  }
+
+  function humanizeNote(item) {
+    const title = String(item?.title || "");
+    const note = String(item?.note || "").trim();
+    if (/1陪1-4/.test(title)) return "带1位路人队友（共2人局）总价 +20%；凌晨场等固定价按表";
+    if (/2陪1-3/.test(title)) return "带2位路人队友（共3人局）总价 +10%；凌晨场等固定价按表";
+    if (/3陪1-2/.test(title)) return "带3位路人队友（共4人局）无加成；凌晨场等固定价按表";
+    if (/4陪1/.test(title))   return "4陪1无加成（具体看实际单价）；凌晨场等固定价按表";
+    return note || "具体以客服报单为准";
   }
 
   function normalizeCloudData(json) {
@@ -255,15 +339,9 @@
   }
 
   async function fetchCloudData() {
-    const res = await fetch(API_DATA_URL, {
-      method: "GET",
-      cache: "no-store"
-    });
-    if (!res.ok) {
-      throw new Error(`云端读取失败（HTTP ${res.status}）`);
-    }
-    const json = await res.json();
-    return normalizeCloudData(json);
+    const res = await fetch(API_DATA_URL, { method: "GET", cache: "no-store" });
+    if (!res.ok) throw new Error(`云端读取失败（HTTP ${res.status}）`);
+    return normalizeCloudData(await res.json());
   }
 
   async function pushCloudData(nextData, token) {
@@ -276,12 +354,8 @@
       },
       body: JSON.stringify(normalized)
     });
-    if (res.status === 401) {
-      throw new Error("后台密码错误（401 Unauthorized）");
-    }
-    if (!res.ok) {
-      throw new Error(`保存失败（HTTP ${res.status}）`);
-    }
+    if (res.status === 401) throw new Error("后台密码错误（401 Unauthorized）");
+    if (!res.ok) throw new Error(`保存失败（HTTP ${res.status}）`);
     return normalized;
   }
 
@@ -295,21 +369,43 @@
 
   function switchGame(game, el) {
     currentGame = game;
+    currentKind = "ALL";
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    document.querySelectorAll(".sub-tab").forEach((t, i) => t.classList.toggle("active", i === 0));
+    renderPrices();
+  }
+
+  function switchKind(kind, el) {
+    currentKind = kind;
+    document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
     el.classList.add("active");
     renderPrices();
   }
 
   function renderPrices() {
     const box = document.getElementById("priceGrid");
-    const list = data.prices.filter(p => resolveGame(p) === currentGame);
-    box.innerHTML = list.map(p => `
-      <div class="card">
-        <div style="font-weight:700;font-size:1.05rem;">${escapeAttr(p.title)}</div>
-        <div class="price-val">${escapeAttr(p.price)}</div>
-        <div class="muted">${escapeAttr(p.note)}</div>
-      </div>
-    `).join("") || `<div class="muted">暂无价格项</div>`;
+    const list = data.prices.filter(p => {
+      const gameOk = currentGame === "OTHER"
+        ? (resolveGame(p) === "OTHER" || resolveKind(p) === "ADDON")
+        : resolveGame(p) === currentGame;
+      const kindOk = currentKind === "ALL" || resolveKind(p) === currentKind;
+      return gameOk && kindOk;
+    });
+
+    box.innerHTML = list.map(p => {
+      const k = resolveKind(p);
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div style="font-weight:700;font-size:1.03rem;">${escapeAttr(p.title)}</div>
+            <span class="kind-tag">${kindLabel(k)}</span>
+          </div>
+          <div class="price-val">${escapeAttr(humanizePrice(p.price))}</div>
+          <div class="muted">${escapeAttr(humanizeNote(p))}</div>
+        </div>
+      `;
+    }).join("") || `<div class="muted">当前分类暂无价格项</div>`;
   }
 
   function renderMembers() {
@@ -360,10 +456,7 @@
 
   async function checkPwd() {
     const token = document.getElementById("pwdInput").value.trim();
-    if (!token) {
-      alert("请输入密码");
-      return;
-    }
+    if (!token) return alert("请输入密码");
     try {
       data = await pushCloudData(data, token);
       adminToken = token;
@@ -379,18 +472,18 @@
     document.getElementById("adminPrices").innerHTML = data.prices.map((p, i) => {
       const g = resolveGame(p);
       return `
-      <div class="row">
-        <select onchange="data.prices[${i}].game=this.value">
-          <option value="IDV" ${g==="IDV"?"selected":""}>IDV</option>
-          <option value="HOK" ${g==="HOK"?"selected":""}>HOK</option>
-          <option value="OTHER" ${g==="OTHER"?"selected":""}>其他</option>
-        </select>
-        <input value="${escapeAttr(p.title)}" placeholder="项目名" oninput="data.prices[${i}].title=this.value" />
-        <input value="${escapeAttr(p.price)}" placeholder="价格" oninput="data.prices[${i}].price=this.value" />
-        <input value="${escapeAttr(p.note)}" placeholder="备注" oninput="data.prices[${i}].note=this.value" />
-        <button class="btn btn-del" onclick="data.prices.splice(${i},1);renderAdmin()">删</button>
-      </div>
-    `;
+        <div class="row">
+          <select onchange="data.prices[${i}].game=this.value">
+            <option value="IDV" ${g==="IDV"?"selected":""}>IDV</option>
+            <option value="HOK" ${g==="HOK"?"selected":""}>HOK</option>
+            <option value="OTHER" ${g==="OTHER"?"selected":""}>其他</option>
+          </select>
+          <input value="${escapeAttr(p.title)}" placeholder="项目名" oninput="data.prices[${i}].title=this.value" />
+          <input value="${escapeAttr(p.price)}" placeholder="价格" oninput="data.prices[${i}].price=this.value" />
+          <input value="${escapeAttr(p.note)}" placeholder="备注" oninput="data.prices[${i}].note=this.value" />
+          <button class="btn btn-del" onclick="data.prices.splice(${i},1);renderAdmin()">删</button>
+        </div>
+      `;
     }).join("");
 
     document.getElementById("adminMembers").innerHTML = data.members.map((m, i) => `
@@ -416,7 +509,7 @@
   }
 
   function addPriceRow() {
-    data.prices.push({ id: `p-${Date.now()}`, game: "OTHER", title: "新项目", price: "¥0", note: "" });
+    data.prices.push({ id: `p-${Date.now()}`, game: "OTHER", title: "新项目", price: "0元", note: "" });
     renderAdmin();
   }
 
