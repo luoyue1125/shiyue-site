@@ -139,7 +139,7 @@
     }
     .chat-box {
       position: fixed; right: 18px; bottom: 84px; z-index: 30;
-      width: min(360px, calc(100vw - 24px));
+      width: min(370px, calc(100vw - 24px));
       background: #141736; border: 1px solid var(--border);
       border-radius: 14px; display: none; flex-direction: column; overflow: hidden;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
@@ -147,19 +147,38 @@
     .chat-box.open { display: flex; }
     .chat-head {
       padding: 10px 14px; background: rgba(139,123,255,0.24);
-      font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
+    .chat-head-actions { display: flex; align-items: center; gap: 6px; }
     .order-chip {
       font-size: 0.74rem; font-weight: 500; padding: 2px 8px; border-radius: 999px;
       background: rgba(88, 184, 255, 0.18); color: #bfe8ff; cursor: pointer;
+      max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .mini-btn {
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.08);
+      color: var(--text); cursor: pointer;
+    }
+    .mini-btn:hover { background: rgba(255,255,255,0.16); }
     .chat-form {
       padding: 9px 10px; border-bottom: 1px solid var(--border);
       background: rgba(11,13,31,0.55); display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
     }
     .chat-form .full { grid-column: 1 / -1; }
     .chat-form input, .chat-form select { width: 100%; font-size: 0.82rem; padding: 6px 9px; }
-    .chat-log { height: 190px; overflow-y: auto; padding: 10px 12px; font-size: 0.86rem; }
+    .chat-history-bar {
+      display: none; gap: 6px; flex-wrap: wrap; padding: 6px 10px;
+      border-bottom: 1px solid var(--border); background: rgba(88, 184, 255, 0.08);
+    }
+    .chat-history-bar.open { display: flex; }
+    .history-chip {
+      font-size: 0.74rem; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid rgba(157, 225, 255, 0.35);
+      background: rgba(20, 23, 54, 0.9); color: #bce8ff; cursor: pointer;
+    }
+    .history-chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .chat-log { height: 205px; overflow-y: auto; padding: 10px 12px; font-size: 0.86rem; }
     .msg { margin-bottom: 8px; padding: 7px 10px; border-radius: 8px; max-width: 90%; word-break: break-word; }
     .msg.bot { background: rgba(255,255,255,0.08); }
     .msg.me { background: var(--accent); margin-left: auto; }
@@ -288,8 +307,12 @@
 <div class="chat-box" id="chatBox">
   <div class="chat-head">
     <span>在线报单</span>
-    <span class="order-chip" id="orderChip" title="点击切换/绑定单号" onclick="promptOrderKey()">未绑定单号</span>
-    <span style="cursor:pointer;" onclick="toggleChat()">×</span>
+    <div class="chat-head-actions">
+      <span class="order-chip" id="orderChip" title="点击切换/绑定单号" onclick="promptOrderKey()">未绑定单号</span>
+      <button class="mini-btn" type="button" onclick="recoverCustomerOrders()" title="按 Discord 找回历史记录">记录</button>
+      <button class="mini-btn" type="button" onclick="startNewOrder()" title="开一笔新工单">新单</button>
+      <span style="cursor:pointer;" onclick="toggleChat()">×</span>
+    </div>
   </div>
   <div class="chat-form">
     <select id="chatGame">
@@ -305,13 +328,14 @@
       <option value="咨询">咨询</option>
     </select>
     <input id="chatSchedule" placeholder="时间段（如 今晚8点）" />
-    <input class="full" id="chatDiscord" placeholder="Discord 账号 / ID（填数字ID更易拉群）" />
+    <input class="full" id="chatDiscord" placeholder="Discord 账号 / ID（填数字ID更易拉群与找回记录）" />
   </div>
+  <div class="chat-history-bar" id="chatHistoryBar"></div>
   <div class="chat-log" id="chatLog">
-    <div class="msg bot">你好呀～填好上方字段并在底部写明需求（至少 4 个字），即可投递到收单频道；点顶部单号可绑定已有工单（如 order-3033）。</div>
+    <div class="msg bot">你好呀～首次填好上方字段并发送会建单；建单后直接发字即可续聊，点「记录」可按 Discord 找回历史工单。</div>
   </div>
   <div class="chat-in">
-    <input id="chatInput" placeholder="补充段位、角色或预算..." onkeydown="if(event.key==='Enter')sendChat()" />
+    <input id="chatInput" placeholder="补充段位、角色或直接续聊..." onkeydown="if(event.key==='Enter')sendChat()" />
     <button class="btn" id="chatSendBtn" style="border-radius:0;" onclick="sendChat()">发送</button>
   </div>
 </div>
@@ -321,7 +345,10 @@
   const API_DATA_URL = `${API_BASE}/api/data`;
   const API_CONTACT_URL = `${API_BASE}/api/contact`;
   const API_REPLY_URL = `${API_BASE}/api/reply`;
+  const API_MESSAGE_URL = `${API_BASE}/api/message`;
   const ORDER_STORAGE_KEY = "shiyue_active_order_key";
+  const SUBMITTED_ORDERS_KEY = "shiyue_submitted_orders";
+  const DISCORD_STORAGE_KEY = "shiyue_customer_discord";
   const COOLDOWN_MS = 20000;
 
   let currentGame = "IDV";
@@ -332,6 +359,9 @@
   let lastSentFingerprint = "";
 
   let activeOrderKey = (localStorage.getItem(ORDER_STORAGE_KEY) || "").trim();
+  let submittedOrders = new Set(
+    JSON.parse(localStorage.getItem(SUBMITTED_ORDERS_KEY) || "[]")
+  );
   let replyPollTimer = null;
   const seenReplyIds = new Set();
 
@@ -343,13 +373,23 @@
       .replace(/>/g, "&gt;");
   }
 
+  function saveSubmittedOrders() {
+    localStorage.setItem(SUBMITTED_ORDERS_KEY, JSON.stringify([...submittedOrders].slice(-30)));
+  }
+
   function updateOrderChip() {
     const chip = document.getElementById("orderChip");
     if (!chip) return;
     chip.textContent = activeOrderKey || "未绑定单号";
   }
 
-  function setActiveOrderKey(orderKey, restartPoll = true) {
+  function clearChatLog(welcomeText) {
+    const log = document.getElementById("chatLog");
+    if (!log) return;
+    log.innerHTML = `<div class="msg bot">${escapeAttr(welcomeText)}</div>`;
+  }
+
+  function setActiveOrderKey(orderKey, restartPoll = true, resetLog = false) {
     const clean = String(orderKey || "").trim();
     activeOrderKey = clean;
     if (clean) {
@@ -358,7 +398,15 @@
       localStorage.removeItem(ORDER_STORAGE_KEY);
     }
     updateOrderChip();
+    renderHistoryBar([...submittedOrders]);
     seenReplyIds.clear();
+    if (resetLog) {
+      clearChatLog(
+        clean
+          ? `已切换到工单 ${clean}，正在加载历史与实时消息...`
+          : "已开启新单模式～填好上方字段并发送即可建单。"
+      );
+    }
     if (restartPoll && clean) {
       startOrderReplySync(clean);
     } else if (replyPollTimer) {
@@ -367,31 +415,99 @@
     }
   }
 
+  function startNewOrder() {
+    setActiveOrderKey("", false, true);
+  }
+
   function promptOrderKey() {
-    const next = prompt("输入要同步回复的工单号（例如 order-3033），留空可取消绑定：", activeOrderKey || "order-3033");
+    const next = prompt(
+      "输入要同步/续聊的工单号（例如 order-1304），留空可取消绑定：",
+      activeOrderKey || "order-1304"
+    );
     if (next === null) return;
-    setActiveOrderKey(next.trim(), true);
-    if (next.trim()) {
-      appendChatMsg("bot", `已绑定工单 ${next.trim()}，正在同步 Discord 回复...`);
+    const clean = next.trim();
+    if (clean) {
+      submittedOrders.add(clean);
+      saveSubmittedOrders();
+    }
+    setActiveOrderKey(clean, true, true);
+  }
+
+  function renderHistoryBar(orders) {
+    const bar = document.getElementById("chatHistoryBar");
+    if (!bar) return;
+    const list = [...new Set((orders || []).filter(Boolean))];
+    if (!list.length) {
+      bar.classList.remove("open");
+      bar.innerHTML = "";
+      return;
+    }
+    bar.classList.add("open");
+    bar.innerHTML = list
+      .map(
+        (ord) =>
+          `<button type="button" class="history-chip ${ord === activeOrderKey ? "active" : ""}" onclick="switchHistoryOrder('${escapeAttr(ord)}')">${escapeAttr(ord)}</button>`
+      )
+      .join("");
+  }
+
+  function switchHistoryOrder(orderKey) {
+    submittedOrders.add(orderKey);
+    saveSubmittedOrders();
+    setActiveOrderKey(orderKey, true, true);
+  }
+
+  async function recoverCustomerOrders() {
+    const inputEl = document.getElementById("chatDiscord");
+    const rawDiscord = (inputEl.value || localStorage.getItem(DISCORD_STORAGE_KEY) || "").trim();
+    if (!rawDiscord) {
+      appendChatMsg("bot", "请先在上方「Discord 账号 / ID」填好你的账号，再点「记录」找回历史工单。");
+      return;
+    }
+    localStorage.setItem(DISCORD_STORAGE_KEY, rawDiscord);
+    try {
+      const res = await fetch(`${API_REPLY_URL}?customer=${encodeURIComponent(rawDiscord)}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const orders = Array.isArray(json.orders) ? json.orders : [];
+      for (const ord of orders) submittedOrders.add(ord);
+      saveSubmittedOrders();
+      renderHistoryBar([...submittedOrders]);
+
+      if (!orders.length) {
+        appendChatMsg("bot", `未查到 ${rawDiscord} 的云端历史工单；本地记录共 ${submittedOrders.size} 单。`);
+        return;
+      }
+      const target = json.lastOrder || orders[0];
+      appendChatMsg("bot", `已找回 ${orders.length} 笔历史工单，正在打开 ${target}。`);
+      setActiveOrderKey(target, true, true);
+    } catch {
+      appendChatMsg("bot", "查询历史工单失败，请稍后再试。");
     }
   }
 
-  function renderStaffReply(item) {
+  function renderThreadMessage(item) {
     const log = document.getElementById("chatLog");
     if (!log || !item || !item.id || seenReplyIds.has(item.id)) return;
     seenReplyIds.add(item.id);
 
+    const isCustomer = item.role === "customer";
     const wrap = document.createElement("div");
-    wrap.className = "msg staff";
+    wrap.className = isCustomer ? "msg me" : "msg staff";
 
-    const author = document.createElement("div");
-    author.className = "msg-author";
-    author.textContent = item.author || "接待";
+    if (!isCustomer) {
+      const author = document.createElement("div");
+      author.className = "msg-author";
+      author.textContent = item.author || "接待";
+      wrap.appendChild(author);
+    }
 
     const body = document.createElement("div");
     body.textContent = item.content || "";
 
-    wrap.append(author, body);
+    wrap.appendChild(body);
     log.appendChild(wrap);
     log.scrollTop = log.scrollHeight;
   }
@@ -405,12 +521,12 @@
       if (box && !box.classList.contains("open")) return;
       try {
         const res = await fetch(`${API_REPLY_URL}?order=${encodeURIComponent(orderKey)}`, {
-          cache: "no-store"
+          cache: "no-store",
         });
         if (!res.ok) return;
         const json = await res.json();
         for (const msg of json.messages || []) {
-          renderStaffReply(msg);
+          renderThreadMessage(msg);
         }
       } catch {
         // 偶发网络波动跳过
@@ -418,7 +534,7 @@
     };
 
     pull();
-    replyPollTimer = setInterval(pull, 5000);
+    replyPollTimer = setInterval(pull, 4000);
   }
 
   function resolveGame(item) {
@@ -744,62 +860,102 @@
     const discordUser = document.getElementById("chatDiscord").value.trim();
     const txt = input.value.trim();
 
-    if (txt.length < 4) {
-      appendChatMsg("bot", "请至少写 4 个字的需求说明（如段位、角色或局数），避免发空单～");
-      return;
+    if (discordUser) {
+      localStorage.setItem(DISCORD_STORAGE_KEY, discordUser);
     }
-    if (!server && !discordUser) {
-      appendChatMsg("bot", "请至少填一项「区服」或「Discord 账号」，方便接待联系你。");
+
+    const isContinuation = Boolean(activeOrderKey && submittedOrders.has(activeOrderKey));
+
+    if (!isContinuation) {
+      if (txt.length < 4) {
+        appendChatMsg("bot", "请至少写 4 个字的需求说明（如段位、角色或局数），避免发空单～");
+        return;
+      }
+      if (!server && !discordUser) {
+        appendChatMsg("bot", "请至少填一项「区服」或「Discord 账号」，方便接待联系你。");
+        return;
+      }
+    } else if (!txt) {
+      appendChatMsg("bot", "请输入要发给接待的续聊内容。");
       return;
     }
 
     const now = Date.now();
-    if (now - lastSentAt < COOLDOWN_MS) {
+    if (!isContinuation && now - lastSentAt < COOLDOWN_MS) {
       const waitSec = Math.ceil((COOLDOWN_MS - (now - lastSentAt)) / 1000);
       appendChatMsg("bot", `发送太快啦，请 ${waitSec} 秒后再试。`);
       return;
     }
 
-    const fingerprint = `${game}|${server}|${kind}|${schedule}|${discordUser}|${txt}`;
+    const fingerprint = `${isContinuation ? "msg" : "init"}|${activeOrderKey}|${game}|${server}|${kind}|${schedule}|${discordUser}|${txt}`;
     if (fingerprint === lastSentFingerprint) {
-      appendChatMsg("bot", "这条报单刚刚已经提交过啦，请勿重复发送。");
+      appendChatMsg("bot", "这条消息刚刚已经发送过啦，请勿重复发送。");
       return;
     }
 
-    const orderId = activeOrderKey || `order-${String(Date.now()).slice(-4)}`;
-    appendChatMsg("me", `[${game}/${kind}] ${txt}`);
     btn.disabled = true;
 
     try {
-      const res = await fetch(API_CONTACT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId,
-          message: txt,
-          discordUser,
-          game,
-          server,
-          kind,
-          schedule,
-          page: location.href
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      lastSentAt = Date.now();
-      lastSentFingerprint = fingerprint;
-      input.value = "";
-      setActiveOrderKey(orderId, true);
-      appendChatMsg("bot", `已送到收单频道啦～当前单号 ${orderId}，接待回复会自动出现在这里。`);
+      if (isContinuation) {
+        const res = await fetch(API_MESSAGE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            order: activeOrderKey,
+            author: discordUser || "顾客",
+            discordUser,
+            content: txt,
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json().catch(() => ({}));
+        if (json.id) seenReplyIds.add(String(json.id));
+        lastSentFingerprint = fingerprint;
+        input.value = "";
+        appendChatMsg("me", txt);
+      } else {
+        const orderId = `order-${String(Date.now()).slice(-4)}`;
+        const res = await fetch(API_CONTACT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId,
+            message: txt,
+            discordUser,
+            game,
+            server,
+            kind,
+            schedule,
+            page: location.href,
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json().catch(() => ({}));
+        const finalOrderId = String(json.orderId || orderId).trim();
+
+        lastSentAt = Date.now();
+        lastSentFingerprint = fingerprint;
+        input.value = "";
+        submittedOrders.add(finalOrderId);
+        saveSubmittedOrders();
+        appendChatMsg("me", `[${game}/${kind}] ${txt}`);
+        setActiveOrderKey(finalOrderId, true, false);
+        appendChatMsg("bot", `已建单 ${finalOrderId}～接下来直接发字即可和接待续聊。`);
+      }
     } catch {
-      appendChatMsg("bot", "发送失败了，请稍后再试或检查 Worker 是否已更新 /api/contact。");
+      appendChatMsg("bot", isContinuation ? "续聊发送失败，请检查 Worker 是否已更新 /api/message。" : "发送失败了，请稍后再试或检查 Worker 是否已更新 /api/contact。");
     } finally {
       btn.disabled = false;
     }
   }
 
   (async function init() {
+    const savedDiscord = localStorage.getItem(DISCORD_STORAGE_KEY);
+    if (savedDiscord) {
+      document.getElementById("chatDiscord").value = savedDiscord;
+    }
     updateOrderChip();
+    renderHistoryBar([...submittedOrders]);
     try {
       data = await fetchCloudData();
     } catch (err) {
