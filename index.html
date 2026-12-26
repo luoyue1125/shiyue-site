@@ -79,7 +79,6 @@
     }
     .btn-del { background: #e0526a; }
     .btn-ghost { background: rgba(255,255,255,0.1); }
-    /* 弹窗 */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.7);
       display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
@@ -99,7 +98,6 @@
       width: 48px; height: 48px; object-fit: cover; border-radius: 8px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.05);
     }
-    /* 客服悬浮球 */
     .chat-btn {
       position: fixed; right: 20px; bottom: 20px; z-index: 30;
       width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
@@ -138,7 +136,6 @@
     <p>第五人格 / 王者荣耀 / 其他游戏 娱乐陪玩、上分车队、代打代肝。点右下角即可联系在线客服预约。</p>
   </section>
 
-  <!-- 价格表 -->
   <section id="prices">
     <h2>✦ 服务价格表</h2>
     <div class="tabs">
@@ -146,10 +143,9 @@
       <button class="tab" onclick="switchGame('HOK', this)">王者荣耀 (HOK)</button>
       <button class="tab" onclick="switchGame('OTHER', this)">其他</button>
     </div>
-    <div class="grid" id="priceGrid"></div>
+    <div class="grid" id="priceGrid"><div class="muted">正在从云端加载价格表...</div></div>
   </section>
 
-  <!-- 成员档案 -->
   <section id="members">
     <h2>✦ 成员档案</h2>
     <div class="filters">
@@ -161,11 +157,10 @@
         <option value="荣耀王者">荣耀王者</option>
       </select>
     </div>
-    <div class="grid" id="memberGrid"></div>
+    <div class="grid" id="memberGrid"><div class="muted">正在从云端加载成员档案...</div></div>
   </section>
 </main>
 
-<!-- 后台管理弹窗 -->
 <div class="modal-bg" id="adminModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -174,7 +169,7 @@
     </div>
 
     <div id="loginView">
-      <p class="muted" style="margin-bottom:10px;">请输入管理密码</p>
+      <p class="muted" style="margin-bottom:10px;">请输入云端后台密码（ADMIN_TOKEN）</p>
       <div class="row">
         <input type="password" id="pwdInput" placeholder="输入密码" onkeydown="if(event.key==='Enter')checkPwd()" />
         <button class="btn" onclick="checkPwd()">登录</button>
@@ -182,24 +177,24 @@
     </div>
 
     <div id="panelView" style="display:none;">
-      <p class="muted" style="margin-bottom:12px;">修改后点「保存」会立即生效（当前保存在本机浏览器里，上线后再接数据库即可全员同步）。</p>
+      <p class="muted" style="margin-bottom:12px;">纯云端模式：不存本地浏览器缓存，修改后点「保存修改」会直接写入 Cloudflare KV 并全员同步。</p>
       <h4>编辑价格表</h4>
       <div id="adminPrices" style="margin:10px 0;"></div>
       <button class="btn btn-ghost" onclick="addPriceRow()">+ 新增价格项</button>
 
-      <h4 style="margin-top:20px;">编辑成员卡（支持贴图片链接或直接上传本地图片）</h4>
+      <h4 style="margin-top:20px;">编辑成员卡（建议使用图片链接，避免图片太大导致保存失败）</h4>
       <div id="adminMembers" style="margin:10px 0;"></div>
       <button class="btn btn-ghost" onclick="addMemberRow()">+ 新增成员</button>
 
-      <div style="margin-top:20px;display:flex;gap:10px;">
-        <button class="btn" onclick="saveAll()">保存修改</button>
-        <button class="btn btn-ghost" onclick="resetDefault()">恢复默认</button>
+      <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn" id="saveBtn" onclick="saveAll()">保存修改</button>
+        <button class="btn btn-ghost" onclick="reloadFromCloud()">重新拉取云端</button>
+        <button class="btn btn-ghost" onclick="clearCloudData()">清空云端数据</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 客服悬浮窗 -->
 <button class="chat-btn" onclick="toggleChat()">💬</button>
 <div class="chat-box" id="chatBox">
   <div class="chat-head">
@@ -216,26 +211,55 @@
 </div>
 
 <script>
-  const ADMIN_PWD = "admin123"; // 可以把引号里的文字改成你自己的密码
+  const API_DATA_URL = "https://shiyue-api.mto204762.workers.dev/api/data";
   let currentGame = "IDV";
+  let adminToken = "";
+  let data = { prices: [], members: [] };
 
-  const DEFAULT_DATA = {
-    prices: [
-      { game: "IDV", title: "娱乐匹配陪玩", price: "£6 / 小时", note: "开麦聊天、轻松玩局" },
-      { game: "IDV", title: "排位上分陪玩", price: "£8 / 小时", note: "高段位稳定带飞" },
-      { game: "IDV", title: "代打/代肝", price: "按段位报价", note: "可走 Discord 接单" },
-      { game: "HOK", title: "娱乐匹配/大乱斗", price: "£5 / 小时", note: "氛围好不压力" },
-      { game: "HOK", title: "排位上分车队", price: "£8 / 小时", note: "五排/双排均可" },
-      { game: "OTHER", title: "其他游戏 / 定制服务", price: "私信报价", note: "连麦陪玩、代肝、定制单均可咨询" }
-    ],
-    members: [
-      { name: "墨染", role: "管理 / 接待", tier: "巅峰七阶", skills: "杂技演员 / 隐士", desc: "接单接待与排单管理", img: "" },
-      { name: "示例陪玩A", role: "陪玩", tier: "六阶/七阶", skills: "古董商 / 囚徒", desc: "声音好听，情绪价值拉满", img: "" },
-      { name: "示例陪玩B", role: "陪玩", tier: "荣耀王者", skills: "打野 / 射手", desc: "节奏稳，可教学", img: "" }
-    ]
-  };
+  async function fetchCloudData() {
+    const res = await fetch(API_DATA_URL, {
+      method: "GET",
+      cache: "no-store"
+    });
+    if (!res.ok) {
+      throw new Error(`云端读取失败（HTTP ${res.status}）`);
+    }
+    const json = await res.json();
+    return {
+      prices: Array.isArray(json.prices) ? json.prices : [],
+      members: Array.isArray(json.members) ? json.members : []
+    };
+  }
 
-  let data = JSON.parse(localStorage.getItem("shiyue_data")) || structuredClone(DEFAULT_DATA);
+  async function pushCloudData(nextData, token) {
+    const payload = {
+      prices: Array.isArray(nextData.prices) ? nextData.prices : [],
+      members: Array.isArray(nextData.members) ? nextData.members : []
+    };
+    const res = await fetch(API_DATA_URL, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
+    if (res.status === 401) {
+      throw new Error("后台密码错误（401 Unauthorized）");
+    }
+    if (!res.ok) {
+      throw new Error(`保存失败（HTTP ${res.status}）`);
+    }
+    return payload;
+  }
+
+  function escapeAttr(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
 
   function switchGame(game, el) {
     currentGame = game;
@@ -249,9 +273,9 @@
     const list = data.prices.filter(p => p.game === currentGame);
     box.innerHTML = list.map(p => `
       <div class="card">
-        <div style="font-weight:700;font-size:1.05rem;">${p.title}</div>
-        <div class="price-val">${p.price}</div>
-        <div class="muted">${p.note}</div>
+        <div style="font-weight:700;font-size:1.05rem;">${escapeAttr(p.title)}</div>
+        <div class="price-val">${escapeAttr(p.price)}</div>
+        <div class="muted">${escapeAttr(p.note)}</div>
       </div>
     `).join("") || `<div class="muted">暂无价格项</div>`;
   }
@@ -266,16 +290,15 @@
     });
     document.getElementById("memberGrid").innerHTML = list.map(m => `
       <div class="card">
-        ${m.img ? `<img class="member-img" src="${m.img}" alt="${m.name}" />` : ""}
-        <div style="font-weight:700;font-size:1.1rem;">${m.name}</div>
-        <div><span class="badge">${m.role}</span><span class="badge">${m.tier}</span></div>
-        <div class="muted" style="margin-top:8px;">擅长：${m.skills}</div>
-        <div class="muted">${m.desc}</div>
+        ${m.img ? `<img class="member-img" src="${escapeAttr(m.img)}" alt="${escapeAttr(m.name)}" />` : ""}
+        <div style="font-weight:700;font-size:1.1rem;">${escapeAttr(m.name)}</div>
+        <div><span class="badge">${escapeAttr(m.role)}</span><span class="badge">${escapeAttr(m.tier)}</span></div>
+        <div class="muted" style="margin-top:8px;">擅长：${escapeAttr(m.skills)}</div>
+        <div class="muted">${escapeAttr(m.desc)}</div>
       </div>
     `).join("") || `<div class="muted">没有找到匹配的成员</div>`;
   }
 
-  // 上传本地图片转 base64
   function handleImageUpload(i, file) {
     if (!file) return;
     const reader = new FileReader();
@@ -286,18 +309,36 @@
     reader.readAsDataURL(file);
   }
 
-  // 后台管理
-  function openAdmin() { document.getElementById("adminModal").classList.add("open"); }
-  function closeAdmin() { document.getElementById("adminModal").classList.remove("open"); }
-  function checkPwd() {
-    if (document.getElementById("pwdInput").value === ADMIN_PWD) {
+  function openAdmin() {
+    document.getElementById("adminModal").classList.add("open");
+    if (adminToken) {
       document.getElementById("loginView").style.display = "none";
       document.getElementById("panelView").style.display = "block";
       renderAdmin();
-    } else {
-      alert("密码不对哦");
     }
   }
+
+  function closeAdmin() {
+    document.getElementById("adminModal").classList.remove("open");
+  }
+
+  async function checkPwd() {
+    const token = document.getElementById("pwdInput").value.trim();
+    if (!token) {
+      alert("请输入密码");
+      return;
+    }
+    try {
+      await pushCloudData(data, token);
+      adminToken = token;
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("panelView").style.display = "block";
+      renderAdmin();
+    } catch (err) {
+      alert(err.message || "验证失败");
+    }
+  }
+
   function renderAdmin() {
     document.getElementById("adminPrices").innerHTML = data.prices.map((p, i) => `
       <div class="row">
@@ -306,9 +347,9 @@
           <option value="HOK" ${p.game==="HOK"?"selected":""}>HOK</option>
           <option value="OTHER" ${p.game==="OTHER"?"selected":""}>其他</option>
         </select>
-        <input value="${p.title}" placeholder="项目名" oninput="data.prices[${i}].title=this.value" />
-        <input value="${p.price}" placeholder="价格" oninput="data.prices[${i}].price=this.value" />
-        <input value="${p.note}" placeholder="备注" oninput="data.prices[${i}].note=this.value" />
+        <input value="${escapeAttr(p.title)}" placeholder="项目名" oninput="data.prices[${i}].title=this.value" />
+        <input value="${escapeAttr(p.price)}" placeholder="价格" oninput="data.prices[${i}].price=this.value" />
+        <input value="${escapeAttr(p.note)}" placeholder="备注" oninput="data.prices[${i}].note=this.value" />
         <button class="btn btn-del" onclick="data.prices.splice(${i},1);renderAdmin()">删</button>
       </div>
     `).join("");
@@ -316,49 +357,85 @@
     document.getElementById("adminMembers").innerHTML = data.members.map((m, i) => `
       <div class="member-edit-box">
         <div class="row">
-          <input value="${m.name}" placeholder="名字" oninput="data.members[${i}].name=this.value" />
-          <input value="${m.role}" placeholder="职位" oninput="data.members[${i}].role=this.value" />
-          <input value="${m.tier}" placeholder="段位" oninput="data.members[${i}].tier=this.value" />
+          <input value="${escapeAttr(m.name)}" placeholder="名字" oninput="data.members[${i}].name=this.value" />
+          <input value="${escapeAttr(m.role)}" placeholder="职位" oninput="data.members[${i}].role=this.value" />
+          <input value="${escapeAttr(m.tier)}" placeholder="段位" oninput="data.members[${i}].tier=this.value" />
           <button class="btn btn-del" onclick="data.members.splice(${i},1);renderAdmin()">删</button>
         </div>
         <div class="row">
-          <input value="${m.skills}" placeholder="擅长角色" oninput="data.members[${i}].skills=this.value" />
-          <input value="${m.desc}" placeholder="简介" oninput="data.members[${i}].desc=this.value" />
+          <input value="${escapeAttr(m.skills)}" placeholder="擅长角色" oninput="data.members[${i}].skills=this.value" />
+          <input value="${escapeAttr(m.desc)}" placeholder="简介" oninput="data.members[${i}].desc=this.value" />
         </div>
         <div class="row">
-          ${m.img ? `<img class="preview-thumb" src="${m.img}" />` : ""}
-          <input value="${m.img || ''}" placeholder="图片链接（可空）" oninput="data.members[${i}].img=this.value" />
+          ${m.img ? `<img class="preview-thumb" src="${escapeAttr(m.img)}" />` : ""}
+          <input value="${escapeAttr(m.img || "")}" placeholder="图片链接（可空）" oninput="data.members[${i}].img=this.value" />
           <input type="file" accept="image/*" style="max-width:190px;" onchange="handleImageUpload(${i}, this.files[0])" />
           ${m.img ? `<button class="btn btn-ghost" onclick="data.members[${i}].img='';renderAdmin()">清图</button>` : ""}
         </div>
       </div>
     `).join("");
   }
-  function addPriceRow() { data.prices.push({ game: "OTHER", title: "新项目", price: "£0", note: "" }); renderAdmin(); }
-  function addMemberRow() { data.members.push({ name: "新成员", role: "陪玩", tier: "六阶/七阶", skills: "", desc: "", img: "" }); renderAdmin(); }
-  function saveAll() {
-    try {
-      localStorage.setItem("shiyue_data", JSON.stringify(data));
-      renderPrices(); renderMembers();
-      alert("已保存！");
-    } catch (e) {
-      alert("保存失败：图片太大了，建议换成图片链接或用小一点的图哦！");
-    }
-  }
-  function resetDefault() {
-    data = structuredClone(DEFAULT_DATA);
-    localStorage.removeItem("shiyue_data");
-    renderAdmin(); renderPrices(); renderMembers();
+
+  function addPriceRow() {
+    data.prices.push({ game: "OTHER", title: "新项目", price: "£0", note: "" });
+    renderAdmin();
   }
 
-  // 客服
-  function toggleChat() { document.getElementById("chatBox").classList.toggle("open"); }
+  function addMemberRow() {
+    data.members.push({ name: "新成员", role: "陪玩", tier: "六阶/七阶", skills: "", desc: "", img: "" });
+    renderAdmin();
+  }
+
+  async function saveAll() {
+    const btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    try {
+      data = await pushCloudData(data, adminToken);
+      renderPrices();
+      renderMembers();
+      alert("已同步到云端！");
+    } catch (err) {
+      alert(err.message || "保存失败");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function reloadFromCloud() {
+    try {
+      data = await fetchCloudData();
+      renderAdmin();
+      renderPrices();
+      renderMembers();
+      alert("已重新拉取云端数据");
+    } catch (err) {
+      alert(err.message || "拉取失败");
+    }
+  }
+
+  async function clearCloudData() {
+    if (!confirm("确定要清空云端里的价格表和成员档案吗？")) return;
+    try {
+      data = await pushCloudData({ prices: [], members: [] }, adminToken);
+      renderAdmin();
+      renderPrices();
+      renderMembers();
+      alert("已清空云端数据");
+    } catch (err) {
+      alert(err.message || "清空失败");
+    }
+  }
+
+  function toggleChat() {
+    document.getElementById("chatBox").classList.toggle("open");
+  }
+
   function sendChat() {
     const input = document.getElementById("chatInput");
     const txt = input.value.trim();
     if (!txt) return;
     const log = document.getElementById("chatLog");
-    log.innerHTML += `<div class="msg me">${txt}</div>`;
+    log.innerHTML += `<div class="msg me">${escapeAttr(txt)}</div>`;
     input.value = "";
     setTimeout(() => {
       log.innerHTML += `<div class="msg bot">收到啦！当前是演示自动回复，后续可以帮你接到 Discord 频道里哦。</div>`;
@@ -367,8 +444,17 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  renderPrices();
-  renderMembers();
+  (async function init() {
+    try {
+      data = await fetchCloudData();
+    } catch (err) {
+      document.getElementById("priceGrid").innerHTML = `<div class="muted">${escapeAttr(err.message)}</div>`;
+      document.getElementById("memberGrid").innerHTML = `<div class="muted">${escapeAttr(err.message)}</div>`;
+      return;
+    }
+    renderPrices();
+    renderMembers();
+  })();
 </script>
 </body>
 </html>
