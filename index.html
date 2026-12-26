@@ -14,7 +14,7 @@
       --text: #f3f2ff;
       --muted: #b0b3d6;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       background: radial-gradient(circle at 18% 8%, #241b5c 0%, transparent 42%),
@@ -139,7 +139,7 @@
     }
     .chat-box {
       position: fixed; right: 18px; bottom: 84px; z-index: 30;
-      width: min(350px, calc(100vw - 24px));
+      width: min(360px, calc(100vw - 24px));
       background: #141736; border: 1px solid var(--border);
       border-radius: 14px; display: none; flex-direction: column; overflow: hidden;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
@@ -147,7 +147,11 @@
     .chat-box.open { display: flex; }
     .chat-head {
       padding: 10px 14px; background: rgba(139,123,255,0.24);
-      font-weight: 600; display: flex; justify-content: space-between; align-items: center;
+      font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .order-chip {
+      font-size: 0.74rem; font-weight: 500; padding: 2px 8px; border-radius: 999px;
+      background: rgba(88, 184, 255, 0.18); color: #bfe8ff; cursor: pointer;
     }
     .chat-form {
       padding: 9px 10px; border-bottom: 1px solid var(--border);
@@ -155,10 +159,15 @@
     }
     .chat-form .full { grid-column: 1 / -1; }
     .chat-form input, .chat-form select { width: 100%; font-size: 0.82rem; padding: 6px 9px; }
-    .chat-log { height: 150px; overflow-y: auto; padding: 10px 12px; font-size: 0.86rem; }
+    .chat-log { height: 190px; overflow-y: auto; padding: 10px 12px; font-size: 0.86rem; }
     .msg { margin-bottom: 8px; padding: 7px 10px; border-radius: 8px; max-width: 90%; word-break: break-word; }
     .msg.bot { background: rgba(255,255,255,0.08); }
     .msg.me { background: var(--accent); margin-left: auto; }
+    .msg.staff {
+      background: rgba(88, 184, 255, 0.16);
+      border: 1px solid rgba(157, 225, 255, 0.35);
+    }
+    .msg-author { font-size: 0.72rem; color: #9de1ff; margin-bottom: 2px; font-weight: 600; }
     .chat-in { display: flex; border-top: 1px solid var(--border); }
     .chat-in input { flex: 1; border: none; border-radius: 0; }
   </style>
@@ -279,6 +288,7 @@
 <div class="chat-box" id="chatBox">
   <div class="chat-head">
     <span>在线报单</span>
+    <span class="order-chip" id="orderChip" title="点击切换/绑定单号" onclick="promptOrderKey()">未绑定单号</span>
     <span style="cursor:pointer;" onclick="toggleChat()">×</span>
   </div>
   <div class="chat-form">
@@ -298,7 +308,7 @@
     <input class="full" id="chatDiscord" placeholder="Discord 账号 / ID（填数字ID更易拉群）" />
   </div>
   <div class="chat-log" id="chatLog">
-    <div class="msg bot">你好呀～填好上方字段并在底部写明需求（至少 4 个字），即可投递到收单频道。</div>
+    <div class="msg bot">你好呀～填好上方字段并在底部写明需求（至少 4 个字），即可投递到收单频道；点顶部单号可绑定已有工单（如 order-3033）。</div>
   </div>
   <div class="chat-in">
     <input id="chatInput" placeholder="补充段位、角色或预算..." onkeydown="if(event.key==='Enter')sendChat()" />
@@ -310,6 +320,8 @@
   const API_BASE = "https://shiyue-api.mto204762.workers.dev";
   const API_DATA_URL = `${API_BASE}/api/data`;
   const API_CONTACT_URL = `${API_BASE}/api/contact`;
+  const API_REPLY_URL = `${API_BASE}/api/reply`;
+  const ORDER_STORAGE_KEY = "shiyue_active_order_key";
   const COOLDOWN_MS = 20000;
 
   let currentGame = "IDV";
@@ -319,6 +331,10 @@
   let lastSentAt = 0;
   let lastSentFingerprint = "";
 
+  let activeOrderKey = (localStorage.getItem(ORDER_STORAGE_KEY) || "").trim();
+  let replyPollTimer = null;
+  const seenReplyIds = new Set();
+
   function escapeAttr(val) {
     return String(val ?? "")
       .replace(/&/g, "&amp;")
@@ -327,11 +343,89 @@
       .replace(/>/g, "&gt;");
   }
 
+  function updateOrderChip() {
+    const chip = document.getElementById("orderChip");
+    if (!chip) return;
+    chip.textContent = activeOrderKey || "未绑定单号";
+  }
+
+  function setActiveOrderKey(orderKey, restartPoll = true) {
+    const clean = String(orderKey || "").trim();
+    activeOrderKey = clean;
+    if (clean) {
+      localStorage.setItem(ORDER_STORAGE_KEY, clean);
+    } else {
+      localStorage.removeItem(ORDER_STORAGE_KEY);
+    }
+    updateOrderChip();
+    seenReplyIds.clear();
+    if (restartPoll && clean) {
+      startOrderReplySync(clean);
+    } else if (replyPollTimer) {
+      clearInterval(replyPollTimer);
+      replyPollTimer = null;
+    }
+  }
+
+  function promptOrderKey() {
+    const next = prompt("输入要同步回复的工单号（例如 order-3033），留空可取消绑定：", activeOrderKey || "order-3033");
+    if (next === null) return;
+    setActiveOrderKey(next.trim(), true);
+    if (next.trim()) {
+      appendChatMsg("bot", `已绑定工单 ${next.trim()}，正在同步 Discord 回复...`);
+    }
+  }
+
+  function renderStaffReply(item) {
+    const log = document.getElementById("chatLog");
+    if (!log || !item || !item.id || seenReplyIds.has(item.id)) return;
+    seenReplyIds.add(item.id);
+
+    const wrap = document.createElement("div");
+    wrap.className = "msg staff";
+
+    const author = document.createElement("div");
+    author.className = "msg-author";
+    author.textContent = item.author || "接待";
+
+    const body = document.createElement("div");
+    body.textContent = item.content || "";
+
+    wrap.append(author, body);
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function startOrderReplySync(orderKey) {
+    if (!orderKey) return;
+    if (replyPollTimer) clearInterval(replyPollTimer);
+
+    const pull = async () => {
+      const box = document.getElementById("chatBox");
+      if (box && !box.classList.contains("open")) return;
+      try {
+        const res = await fetch(`${API_REPLY_URL}?order=${encodeURIComponent(orderKey)}`, {
+          cache: "no-store"
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        for (const msg of json.messages || []) {
+          renderStaffReply(msg);
+        }
+      } catch {
+        // 偶发网络波动跳过
+      }
+    };
+
+    pull();
+    replyPollTimer = setInterval(pull, 5000);
+  }
+
   function resolveGame(item) {
     const raw = String(item?.game || item?.category || item?.type || "").trim().toUpperCase();
     if (raw === "IDV" || raw.includes("第五人格")) return "IDV";
     if (raw === "HOK" || raw.includes("王者")) return "HOK";
-    if (raw === "OTHER" || raw === "其他") return "OTHER";
+    if (raw === "OTHER" || raw.includes("其他")) return "OTHER";
 
     const title = String(item?.title || item?.name || "");
     if (/idv|第五人格/i.test(title)) return "IDV";
@@ -627,7 +721,11 @@
   }
 
   function toggleChat() {
-    document.getElementById("chatBox").classList.toggle("open");
+    const box = document.getElementById("chatBox");
+    box.classList.toggle("open");
+    if (box.classList.contains("open") && activeOrderKey) {
+      startOrderReplySync(activeOrderKey);
+    }
   }
 
   function appendChatMsg(role, text) {
@@ -668,6 +766,7 @@
       return;
     }
 
+    const orderId = activeOrderKey || `order-${String(Date.now()).slice(-4)}`;
     appendChatMsg("me", `[${game}/${kind}] ${txt}`);
     btn.disabled = true;
 
@@ -676,6 +775,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          orderId,
           message: txt,
           discordUser,
           game,
@@ -689,7 +789,8 @@
       lastSentAt = Date.now();
       lastSentFingerprint = fingerprint;
       input.value = "";
-      appendChatMsg("bot", "已送到收单频道啦～接待看到后会尽快联系你。");
+      setActiveOrderKey(orderId, true);
+      appendChatMsg("bot", `已送到收单频道啦～当前单号 ${orderId}，接待回复会自动出现在这里。`);
     } catch {
       appendChatMsg("bot", "发送失败了，请稍后再试或检查 Worker 是否已更新 /api/contact。");
     } finally {
@@ -698,6 +799,7 @@
   }
 
   (async function init() {
+    updateOrderChip();
     try {
       data = await fetchCloudData();
     } catch (err) {
