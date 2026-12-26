@@ -47,7 +47,8 @@
       -webkit-background-clip: text; color: transparent;
     }
     .hero p { color: var(--muted); max-width: 640px; margin: 0 auto; }
-    h2 { font-size: 1.35rem; margin: 32px 0 14px; display: flex; align-items: center; gap: 8px; }
+    h2 { font-size: 1.35rem; margin: 32px 0 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .section-switch { display: inline-flex; gap: 8px; margin-left: auto; }
     .guide-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px; margin-bottom: 18px;
@@ -92,6 +93,7 @@
       border-radius: 10px; margin-bottom: 12px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.05);
     }
+    .card-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
     .price-val { font-size: 1.2rem; font-weight: 700; color: #9de1ff; margin: 8px 0 4px; }
     .muted { color: var(--muted); font-size: 0.88rem; }
     .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
@@ -110,8 +112,20 @@
       background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; font-size: 0.9rem;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 7px; }
     .btn-del { background: #e0526a; }
     .btn-ghost { background: rgba(255,255,255,0.1); }
+    .post-composer {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
+    .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .post-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .post-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .post-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.72);
       display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
@@ -215,7 +229,8 @@
   <div class="logo">✦ SHIYUE <span>誓约CLUB</span></div>
   <nav>
     <a href="#prices">价格表</a>
-    <a href="#members">成员档案</a>
+    <a href="#members" onclick="switchMemberTab('roster')">成员档案</a>
+    <a href="#members" onclick="switchMemberTab('wall')">动态留言墙</a>
     <button onclick="openAdmin()">管理</button>
   </nav>
 </header>
@@ -269,21 +284,66 @@
   </section>
 
   <section id="members">
-    <h2>✦ 成员档案</h2>
-    <div class="filters">
-      <input id="searchRole" placeholder="搜索擅长角色 / 名字..." oninput="renderMembers()" />
-      <select id="filterTier" onchange="renderMembers()">
-        <option value="">全部段位</option>
-        <option value="巅峰七阶">巅峰七阶</option>
-        <option value="六阶/七阶">六阶/七阶</option>
-        <option value="荣耀王者">荣耀王者</option>
-      </select>
-      <label class="check-label">
-        <input type="checkbox" id="onlyWithImg" onchange="renderMembers()" />
-        仅看有头像成员
-      </label>
+    <h2>
+      <span id="memberSectionTitle">✦ 成员档案</span>
+      <div class="section-switch">
+        <button type="button" class="sub-tab active" id="tabRoster" onclick="switchMemberTab('roster')">成员档案</button>
+        <button type="button" class="sub-tab" id="tabWall" onclick="switchMemberTab('wall')">动态留言墙</button>
+      </div>
+    </h2>
+
+    <div id="rosterView">
+      <div class="filters">
+        <input id="searchRole" placeholder="搜索擅长角色 / 名字..." oninput="renderMembers()" />
+        <select id="filterTier" onchange="renderMembers()">
+          <option value="">全部段位</option>
+          <option value="巅峰七阶">巅峰七阶</option>
+          <option value="六阶/七阶">六阶/七阶</option>
+          <option value="荣耀王者">荣耀王者</option>
+        </select>
+        <label class="check-label">
+          <input type="checkbox" id="onlyWithImg" onchange="renderMembers()" />
+          仅看有头像成员
+        </label>
+      </div>
+      <div class="grid" id="memberGrid"><div class="muted">正在从云端加载成员档案...</div></div>
     </div>
-    <div class="grid" id="memberGrid"><div class="muted">正在从云端加载成员档案...</div></div>
+
+    <div id="wallView" style="display:none;">
+      <form class="post-composer" onsubmit="submitPost(event)">
+        <div class="row">
+          <select id="postKind">
+            <option value="POST">陪玩动态</option>
+            <option value="NOTE">留言板</option>
+          </select>
+          <select id="postMember">
+            <option value="">全团 / 不指定成员</option>
+          </select>
+          <input id="postAuthor" placeholder="你的昵称（如 小雨 / 顾客名）" required />
+        </div>
+        <div class="row">
+          <textarea id="postContent" rows="2" style="flex:1;min-width:220px;" placeholder="发一条排期动态、接单状态或留言（最多 500 字）..." maxlength="500" required></textarea>
+        </div>
+        <div class="row">
+          <input id="postImg" placeholder="附图链接（可选，http/https）" />
+          <button type="submit" class="btn" id="postSubmitBtn">发布</button>
+        </div>
+      </form>
+
+      <div class="filters">
+        <select id="wallFilterKind" onchange="renderPosts()">
+          <option value="ALL">全部类型</option>
+          <option value="POST">仅看陪玩动态</option>
+          <option value="NOTE">仅看留言板</option>
+        </select>
+        <select id="wallFilterMember" onchange="renderPosts()">
+          <option value="">全部成员</option>
+        </select>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="fetchPosts().then(renderPosts)">刷新动态</button>
+      </div>
+
+      <div class="post-grid" id="postGrid"><div class="muted">正在加载动态与留言...</div></div>
+    </div>
   </section>
 </main>
 
@@ -368,6 +428,7 @@
   const API_CONTACT_URL = `${API_BASE}/api/contact`;
   const API_REPLY_URL = `${API_BASE}/api/reply`;
   const API_MESSAGE_URL = `${API_BASE}/api/message`;
+  const API_POSTS_URL = `${API_BASE}/api/posts`;
   const ORDER_STORAGE_KEY = "shiyue_active_order_key";
   const SUBMITTED_ORDERS_KEY = "shiyue_submitted_orders";
   const DISCORD_STORAGE_KEY = "shiyue_customer_discord";
@@ -377,6 +438,7 @@
   let currentKind = "ALL";
   let adminToken = "";
   let data = { prices: [], members: [] };
+  let posts = [];
   let lastSentAt = 0;
   let lastSentFingerprint = "";
 
@@ -393,6 +455,132 @@
       .replace(/"/g, "&quot;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
+  }
+
+  function switchMemberTab(tab) {
+    const isWall = tab === "wall";
+    document.getElementById("rosterView").style.display = isWall ? "none" : "block";
+    document.getElementById("wallView").style.display = isWall ? "block" : "none";
+    document.getElementById("tabRoster").classList.toggle("active", !isWall);
+    document.getElementById("tabWall").classList.toggle("active", isWall);
+    document.getElementById("memberSectionTitle").textContent = isWall ? "✦ 动态留言墙" : "✦ 成员档案";
+    if (isWall) {
+      syncMemberSelects();
+      fetchPosts().then(renderPosts);
+    }
+  }
+
+  function openMemberWall(memberName) {
+    switchMemberTab("wall");
+    const composerSel = document.getElementById("postMember");
+    const filterSel = document.getElementById("wallFilterMember");
+    if (composerSel) composerSel.value = memberName;
+    if (filterSel) filterSel.value = memberName;
+    renderPosts();
+    document.getElementById("members").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function syncMemberSelects() {
+    const names = [...new Set((data.members || []).map((m) => m.name).filter(Boolean))];
+    const opts = names.map((n) => `<option value="${escapeAttr(n)}">${escapeAttr(n)}</option>`).join("");
+    const postSel = document.getElementById("postMember");
+    const filterSel = document.getElementById("wallFilterMember");
+    if (postSel) {
+      const prev = postSel.value;
+      postSel.innerHTML = `<option value="">全团 / 不指定成员</option>${opts}`;
+      postSel.value = prev;
+    }
+    if (filterSel) {
+      const prev = filterSel.value;
+      filterSel.innerHTML = `<option value="">全部成员</option>${opts}`;
+      filterSel.value = prev;
+    }
+  }
+
+  async function fetchPosts() {
+    try {
+      const res = await fetch(API_POSTS_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      posts = Array.isArray(json.posts) ? json.posts : [];
+    } catch {
+      posts = [];
+    }
+  }
+
+  function renderPosts() {
+    const box = document.getElementById("postGrid");
+    if (!box) return;
+    const kindFilter = document.getElementById("wallFilterKind")?.value || "ALL";
+    const memberFilter = document.getElementById("wallFilterMember")?.value || "";
+    const list = posts.filter((p) => {
+      const okKind = kindFilter === "ALL" || p.kind === kindFilter;
+      const okMember = !memberFilter || p.member === memberFilter;
+      return okKind && okMember;
+    });
+    if (!list.length) {
+      box.innerHTML = `<div class="muted">暂无动态或留言，来发第一条吧～</div>`;
+      return;
+    }
+    box.innerHTML = list.map((p) => `
+      <article class="post-card">
+        <div class="post-head">
+          <div>
+            <strong>${escapeAttr(p.author)}</strong>
+            <span class="badge">${p.kind === "POST" ? "陪玩动态" : "留言"}</span>
+            ${p.member ? `<span class="kind-tag">@${escapeAttr(p.member)}</span>` : ""}
+          </div>
+          ${adminToken ? `<button type="button" class="btn btn-del btn-sm" onclick="deletePost('${escapeAttr(p.id)}')">删</button>` : ""}
+        </div>
+        <div style="white-space:pre-wrap;word-break:break-word;">${escapeAttr(p.content)}</div>
+        ${p.img ? `<img class="post-img" src="${escapeAttr(p.img)}" alt="" onerror="this.style.display='none'" />` : ""}
+        <div class="muted" style="font-size:0.78rem;">${escapeAttr((p.createdAt || "").replace("T", " ").slice(0, 16))}</div>
+      </article>
+    `).join("");
+  }
+
+  async function submitPost(e) {
+    e.preventDefault();
+    const btn = document.getElementById("postSubmitBtn");
+    const kind = document.getElementById("postKind").value;
+    const member = document.getElementById("postMember").value;
+    const author = document.getElementById("postAuthor").value.trim();
+    const content = document.getElementById("postContent").value.trim();
+    const img = document.getElementById("postImg").value.trim();
+    if (!author || !content) return;
+    btn.disabled = true;
+    try {
+      const res = await fetch(API_POSTS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, member, author, content, img }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      document.getElementById("postContent").value = "";
+      document.getElementById("postImg").value = "";
+      await fetchPosts();
+      renderPosts();
+    } catch (err) {
+      alert(err.message || "发布失败");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function deletePost(id) {
+    if (!adminToken) return alert("请先登录后台管理");
+    if (!confirm("确定删除这条动态/留言吗？")) return;
+    try {
+      const res = await fetch(`${API_POSTS_URL}?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      posts = posts.filter((p) => p.id !== id);
+      renderPosts();
+    } catch (err) {
+      alert(err.message || "删除失败");
+    }
   }
 
   function saveSubmittedOrders() {
@@ -550,9 +738,7 @@
         for (const msg of json.messages || []) {
           renderThreadMessage(msg);
         }
-      } catch {
-        // 偶发网络波动跳过
-      }
+      } catch {}
     };
 
     pull();
@@ -564,7 +750,6 @@
     if (raw === "IDV" || raw.includes("第五人格")) return "IDV";
     if (raw === "HOK" || raw.includes("王者")) return "HOK";
     if (raw === "OTHER" || raw.includes("其他")) return "OTHER";
-
     const title = String(item?.title || item?.name || "");
     if (/idv|第五人格/i.test(title)) return "IDV";
     if (/hok|王者荣耀|巅峰|战力/i.test(title)) return "HOK";
@@ -664,7 +849,7 @@
   function switchGame(game, el) {
     currentGame = game;
     currentKind = "ALL";
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tabs .tab").forEach(t => t.classList.remove("active"));
     el.classList.add("active");
     document.querySelectorAll(".sub-tab").forEach((t, i) => t.classList.toggle("active", i === 0));
     renderPrices();
@@ -672,7 +857,7 @@
 
   function switchKind(kind, el) {
     currentKind = kind;
-    document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll("#subTabs .sub-tab").forEach(t => t.classList.remove("active"));
     el.classList.add("active");
     renderPrices();
   }
@@ -727,8 +912,12 @@
         </div>
         ${m.skills ? `<div class="muted" style="margin-top:8px;">擅长：${escapeAttr(m.skills)}</div>` : ""}
         ${m.desc ? `<div class="muted">${escapeAttr(m.desc)}</div>` : ""}
+        <div class="card-actions">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openMemberWall('${escapeAttr(m.name)}')">动态/留言</button>
+        </div>
       </div>
     `).join("") || `<div class="muted">没有找到匹配的成员</div>`;
+    syncMemberSelects();
   }
 
   function handleImageUpload(i, file) {
@@ -748,6 +937,7 @@
       document.getElementById("panelView").style.display = "block";
       document.getElementById("floatSaveBtn")?.classList.add("open");
       renderAdmin();
+      renderPosts();
     }
   }
 
@@ -766,6 +956,7 @@
       document.getElementById("panelView").style.display = "block";
       document.getElementById("floatSaveBtn")?.classList.add("open");
       renderAdmin();
+      renderPosts();
     } catch (err) {
       alert(err.message || "验证失败");
     }
@@ -888,10 +1079,7 @@
     const discordUser = document.getElementById("chatDiscord").value.trim();
     const txt = input.value.trim();
 
-    if (discordUser) {
-      localStorage.setItem(DISCORD_STORAGE_KEY, discordUser);
-    }
-
+    if (discordUser) localStorage.setItem(DISCORD_STORAGE_KEY, discordUser);
     const isContinuation = Boolean(activeOrderKey && submittedOrders.has(activeOrderKey));
 
     if (!isContinuation) {
@@ -910,8 +1098,7 @@
 
     const now = Date.now();
     if (!isContinuation && now - lastSentAt < COOLDOWN_MS) {
-      const waitSec = Math.ceil((COOLDOWN_MS - (now - lastSentAt)) / 1000);
-      appendChatMsg("bot", `发送太快啦，请 ${waitSec} 秒后再试。`);
+      appendChatMsg("bot", `发送太快啦，请 ${Math.ceil((COOLDOWN_MS - (now - lastSentAt)) / 1000)} 秒后再试。`);
       return;
     }
 
@@ -922,18 +1109,12 @@
     }
 
     btn.disabled = true;
-
     try {
       if (isContinuation) {
         const res = await fetch(API_MESSAGE_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            order: activeOrderKey,
-            author: discordUser || "顾客",
-            discordUser,
-            content: txt,
-          }),
+          body: JSON.stringify({ order: activeOrderKey, author: discordUser || "顾客", discordUser, content: txt }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json().catch(() => ({}));
@@ -941,29 +1122,17 @@
         lastSentFingerprint = fingerprint;
         input.value = "";
         appendChatMsg("me", txt);
-        if (activeOrderKey) {
-          setTimeout(() => startOrderReplySync(activeOrderKey), 1500);
-        }
+        if (activeOrderKey) setTimeout(() => startOrderReplySync(activeOrderKey), 1500);
       } else {
         const orderId = `order-${String(Date.now()).slice(-4)}`;
         const res = await fetch(API_CONTACT_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            orderId,
-            message: txt,
-            discordUser,
-            game,
-            server,
-            kind,
-            schedule,
-            page: location.href,
-          }),
+          body: JSON.stringify({ orderId, message: txt, discordUser, game, server, kind, schedule, page: location.href }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json().catch(() => ({}));
         const finalOrderId = String(json.orderId || orderId).trim();
-
         lastSentAt = Date.now();
         lastSentFingerprint = fingerprint;
         input.value = "";
@@ -987,32 +1156,22 @@
     let dragging = false, moved = false, startX = 0, startY = 0, origX = 0, origY = 0;
 
     btn.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      moved = false;
-      btn.dataset.dragged = "";
+      dragging = true; moved = false; btn.dataset.dragged = "";
       const rect = btn.getBoundingClientRect();
-      startX = e.clientX;
-      startY = e.clientY;
-      origX = rect.left;
-      origY = rect.top;
-      btn.style.left = `${origX}px`;
-      btn.style.top = `${origY}px`;
-      btn.style.right = "auto";
-      btn.style.bottom = "auto";
+      startX = e.clientX; startY = e.clientY; origX = rect.left; origY = rect.top;
+      btn.style.left = `${origX}px`; btn.style.top = `${origY}px`;
+      btn.style.right = "auto"; btn.style.bottom = "auto";
       btn.setPointerCapture(e.pointerId);
     });
 
     btn.addEventListener("pointermove", (e) => {
       if (!dragging) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
       if (Math.hypot(dx, dy) > 6) moved = true;
       const maxX = window.innerWidth - btn.offsetWidth - 8;
       const maxY = window.innerHeight - btn.offsetHeight - 8;
-      const nx = Math.min(Math.max(8, origX + dx), Math.max(8, maxX));
-      const ny = Math.min(Math.max(8, origY + dy), Math.max(8, maxY));
-      btn.style.left = `${nx}px`;
-      btn.style.top = `${ny}px`;
+      btn.style.left = `${Math.min(Math.max(8, origX + dx), Math.max(8, maxX))}px`;
+      btn.style.top = `${Math.min(Math.max(8, origY + dy), Math.max(8, maxY))}px`;
     });
 
     const finish = () => {
@@ -1029,9 +1188,7 @@
 
   (async function init() {
     const savedDiscord = localStorage.getItem(DISCORD_STORAGE_KEY);
-    if (savedDiscord) {
-      document.getElementById("chatDiscord").value = savedDiscord;
-    }
+    if (savedDiscord) document.getElementById("chatDiscord").value = savedDiscord;
     updateOrderChip();
     renderHistoryBar([...submittedOrders]);
     try {
@@ -1043,6 +1200,7 @@
     }
     renderPrices();
     renderMembers();
+    fetchPosts().then(renderPosts);
   })();
 </script>
 </body>
