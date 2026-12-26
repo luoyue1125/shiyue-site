@@ -56,6 +56,12 @@
       border-radius: 14px; padding: 18px;
       backdrop-filter: blur(8px);
     }
+    .member-img {
+      width: 100%; height: 180px; object-fit: cover;
+      border-radius: 10px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+    }
     .price-val { font-size: 1.35rem; font-weight: 700; color: #9de1ff; margin: 6px 0; }
     .muted { color: var(--muted); font-size: 0.88rem; }
     .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -81,10 +87,18 @@
     .modal-bg.open { display: flex; }
     .modal {
       background: #141736; border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto; padding: 22px;
+      width: 100%; max-width: 780px; max-height: 85vh; overflow-y: auto; padding: 22px;
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-    .row input { flex: 1; min-width: 120px; }
+    .row input { flex: 1; min-width: 110px; }
+    .member-edit-box {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px;
+      background: rgba(255,255,255,0.03);
+    }
+    .preview-thumb {
+      width: 48px; height: 48px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+    }
     /* 客服悬浮球 */
     .chat-btn {
       position: fixed; right: 20px; bottom: 20px; z-index: 30;
@@ -159,9 +173,9 @@
     </div>
 
     <div id="loginView">
-      <p class="muted" style="margin-bottom:10px;">请输入管理密码（默认：<code>admin123</code>）</p>
+      <p class="muted" style="margin-bottom:10px;">请输入管理密码</p>
       <div class="row">
-        <input type="password" id="pwdInput" placeholder="输入密码" />
+        <input type="password" id="pwdInput" placeholder="输入密码" onkeydown="if(event.key==='Enter')checkPwd()" />
         <button class="btn" onclick="checkPwd()">登录</button>
       </div>
     </div>
@@ -172,7 +186,7 @@
       <div id="adminPrices" style="margin:10px 0;"></div>
       <button class="btn btn-ghost" onclick="addPriceRow()">+ 新增价格项</button>
 
-      <h4 style="margin-top:20px;">编辑成员卡</h4>
+      <h4 style="margin-top:20px;">编辑成员卡（支持贴图片链接或直接上传本地图片）</h4>
       <div id="adminMembers" style="margin:10px 0;"></div>
       <button class="btn btn-ghost" onclick="addMemberRow()">+ 新增成员</button>
 
@@ -201,7 +215,7 @@
 </div>
 
 <script>
-  const ADMIN_PWD = "admin123"; // 默认管理密码，随时可改
+  const ADMIN_PWD = "admin123"; // 可以把引号里的文字改成你自己的密码
   let currentGame = "IDV";
 
   const DEFAULT_DATA = {
@@ -213,9 +227,9 @@
       { game: "HOK", title: "排位上分车队", price: "£8 / 小时", note: "五排/双排均可" }
     ],
     members: [
-      { name: "墨染", role: "管理 / 接待", tier: "巅峰七阶", skills: "杂技演员 / 隐士", desc: "接单接待与排单管理" },
-      { name: "示例陪玩A", role: "陪玩", tier: "六阶/七阶", skills: "古董商 / 囚徒", desc: "声音好听，情绪价值拉满" },
-      { name: "示例陪玩B", role: "陪玩", tier: "荣耀王者", skills: "打野 / 射手", desc: "节奏稳，可教学" }
+      { name: "墨染", role: "管理 / 接待", tier: "巅峰七阶", skills: "杂技演员 / 隐士", desc: "接单接待与排单管理", img: "" },
+      { name: "示例陪玩A", role: "陪玩", tier: "六阶/七阶", skills: "古董商 / 囚徒", desc: "声音好听，情绪价值拉满", img: "" },
+      { name: "示例陪玩B", role: "陪玩", tier: "荣耀王者", skills: "打野 / 射手", desc: "节奏稳，可教学", img: "" }
     ]
   };
 
@@ -250,12 +264,24 @@
     });
     document.getElementById("memberGrid").innerHTML = list.map(m => `
       <div class="card">
+        ${m.img ? `<img class="member-img" src="${m.img}" alt="${m.name}" />` : ""}
         <div style="font-weight:700;font-size:1.1rem;">${m.name}</div>
         <div><span class="badge">${m.role}</span><span class="badge">${m.tier}</span></div>
         <div class="muted" style="margin-top:8px;">擅长：${m.skills}</div>
         <div class="muted">${m.desc}</div>
       </div>
     `).join("") || `<div class="muted">没有找到匹配的成员</div>`;
+  }
+
+  // 上传本地图片转 base64
+  function handleImageUpload(i, file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      data.members[i].img = e.target.result;
+      renderAdmin();
+    };
+    reader.readAsDataURL(file);
   }
 
   // 后台管理
@@ -285,22 +311,36 @@
     `).join("");
 
     document.getElementById("adminMembers").innerHTML = data.members.map((m, i) => `
-      <div class="row">
-        <input value="${m.name}" placeholder="名字" oninput="data.members[${i}].name=this.value" />
-        <input value="${m.role}" placeholder="职位" oninput="data.members[${i}].role=this.value" />
-        <input value="${m.tier}" placeholder="段位" oninput="data.members[${i}].tier=this.value" />
-        <input value="${m.skills}" placeholder="擅长角色" oninput="data.members[${i}].skills=this.value" />
-        <input value="${m.desc}" placeholder="简介" oninput="data.members[${i}].desc=this.value" />
-        <button class="btn btn-del" onclick="data.members.splice(${i},1);renderAdmin()">删</button>
+      <div class="member-edit-box">
+        <div class="row">
+          <input value="${m.name}" placeholder="名字" oninput="data.members[${i}].name=this.value" />
+          <input value="${m.role}" placeholder="职位" oninput="data.members[${i}].role=this.value" />
+          <input value="${m.tier}" placeholder="段位" oninput="data.members[${i}].tier=this.value" />
+          <button class="btn btn-del" onclick="data.members.splice(${i},1);renderAdmin()">删</button>
+        </div>
+        <div class="row">
+          <input value="${m.skills}" placeholder="擅长角色" oninput="data.members[${i}].skills=this.value" />
+          <input value="${m.desc}" placeholder="简介" oninput="data.members[${i}].desc=this.value" />
+        </div>
+        <div class="row">
+          ${m.img ? `<img class="preview-thumb" src="${m.img}" />` : ""}
+          <input value="${m.img || ''}" placeholder="图片链接（可空）" oninput="data.members[${i}].img=this.value" />
+          <input type="file" accept="image/*" style="max-width:190px;" onchange="handleImageUpload(${i}, this.files[0])" />
+          ${m.img ? `<button class="btn btn-ghost" onclick="data.members[${i}].img='';renderAdmin()">清图</button>` : ""}
+        </div>
       </div>
     `).join("");
   }
   function addPriceRow() { data.prices.push({ game: "IDV", title: "新项目", price: "£0", note: "" }); renderAdmin(); }
-  function addMemberRow() { data.members.push({ name: "新成员", role: "陪玩", tier: "六阶/七阶", skills: "", desc: "" }); renderAdmin(); }
+  function addMemberRow() { data.members.push({ name: "新成员", role: "陪玩", tier: "六阶/七阶", skills: "", desc: "", img: "" }); renderAdmin(); }
   function saveAll() {
-    localStorage.setItem("shiyue_data", JSON.stringify(data));
-    renderPrices(); renderMembers();
-    alert("已保存！");
+    try {
+      localStorage.setItem("shiyue_data", JSON.stringify(data));
+      renderPrices(); renderMembers();
+      alert("已保存！");
+    } catch (e) {
+      alert("保存失败：图片太大了，建议换成图片链接或用小一点的图哦！");
+    }
   }
   function resetDefault() {
     data = structuredClone(DEFAULT_DATA);
