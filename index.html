@@ -913,9 +913,6 @@
         lastSentFingerprint = fingerprint;
         input.value = "";
         appendChatMsg("me", txt);
-if (activeOrderKey) {
-  setTimeout(() => startOrderReplySync(activeOrderKey), 1500);
-}
       } else {
         const orderId = `order-${String(Date.now()).slice(-4)}`;
         const res = await fetch(API_CONTACT_URL, {
