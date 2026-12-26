@@ -850,20 +850,19 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  async function sendChat() {
-    const input = document.getElementById("chatInput");
-    const btn = document.getElementById("chatSendBtn");
-    const game = document.getElementById("chatGame").value.trim();
-    const server = document.getElementById("chatServer").value.trim();
-    const kind = document.getElementById("chatKind").value.trim();
-    const schedule = document.getElementById("chatSchedule").value.trim();
-    const discordUser = document.getElementById("chatDiscord").value.trim();
-    const txt = input.value.trim();
+ async function sendChat() {
+  const input = document.getElementById("chatInput");
+  const btn = document.getElementById("chatSendBtn");
+  const game = document.getElementById("chatGame").value.trim();
+  const server = document.getElementById("chatServer").value.trim();
+  const kind = document.getElementById("chatKind").value.trim();
+  const schedule = document.getElementById("chatSchedule").value.trim();
+  const discordUser = document.getElementById("chatDiscord").value.trim();
+  const txt = input.value.trim();
 
-    if (discordUser) {
-      localStorage.setItem(DISCORD_STORAGE_KEY, discordUser);
-    }
-
+  if (discordUser) {
+    localStorage.setItem(DISCORD_STORAGE_KEY, discordUser);
+  }
     const isContinuation = Boolean(activeOrderKey && submittedOrders.has(activeOrderKey));
 
     if (!isContinuation) {
