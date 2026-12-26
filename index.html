@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #0b0d1f;
-      --card: rgba(24, 28, 62, 0.78);
+      --card: rgba(24, 28, 62, 0.8);
       --border: rgba(155, 135, 255, 0.25);
       --accent: #8b7bff;
       --accent2: #58b8ff;
@@ -17,8 +17,8 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(circle at 20% 10%, #241b5c 0%, transparent 40%),
-                  radial-gradient(circle at 80% 0%, #163268 0%, transparent 40%),
+      background: radial-gradient(circle at 18% 8%, #241b5c 0%, transparent 42%),
+                  radial-gradient(circle at 82% 0%, #163268 0%, transparent 42%),
                   var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -28,7 +28,7 @@
       position: sticky; top: 0; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
       padding: 14px 24px;
-      background: rgba(11, 13, 31, 0.85);
+      background: rgba(11, 13, 31, 0.86);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -39,17 +39,21 @@
       background: none; border: none; font-size: 0.95rem; cursor: pointer;
     }
     nav a:hover, nav button:hover { color: #fff; }
-    .container { max-width: 1040px; margin: 0 auto; padding: 40px 20px 80px; }
-    .hero { text-align: center; padding: 42px 10px 30px; }
-    .hero h1 { font-size: 2.2rem; margin-bottom: 10px; background: linear-gradient(90deg, #b6a6ff, #6ad0ff); -webkit-background-clip: text; color: transparent; }
-    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto; }
-    h2 { font-size: 1.4rem; margin: 36px 0 16px; display: flex; align-items: center; gap: 8px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 38px 20px 88px; }
+    .hero { text-align: center; padding: 36px 10px 26px; }
+    .hero h1 {
+      font-size: 2.15rem; margin-bottom: 10px;
+      background: linear-gradient(90deg, #b6a6ff, #6ad0ff);
+      -webkit-background-clip: text; color: transparent;
+    }
+    .hero p { color: var(--muted); max-width: 620px; margin: 0 auto; }
+    h2 { font-size: 1.38rem; margin: 34px 0 14px; display: flex; align-items: center; gap: 8px; }
     .guide-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px; margin-bottom: 18px;
     }
     .guide-card {
-      background: rgba(139, 123, 255, 0.08);
+      background: rgba(139, 123, 255, 0.09);
       border: 1px solid var(--border);
       border-radius: 12px; padding: 14px 16px;
     }
@@ -59,17 +63,19 @@
       padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--card); color: var(--muted); cursor: pointer;
     }
-    .tab.active { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; border-color: transparent; }
+    .tab.active {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff; border-color: transparent;
+    }
     .sub-tab {
       padding: 5px 14px; border-radius: 999px; border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 0.86rem; cursor: pointer;
     }
-    .sub-tab.active { background: rgba(88, 184, 255, 0.2); color: #fff; border-color: var(--accent2); }
+    .sub-tab.active { background: rgba(88, 184, 255, 0.22); color: #fff; border-color: var(--accent2); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px;
-      backdrop-filter: blur(8px);
+      border-radius: 14px; padding: 18px; backdrop-filter: blur(8px);
     }
     .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
     .kind-tag {
@@ -79,28 +85,29 @@
     .member-img {
       width: 100%; height: 180px; object-fit: cover;
       border-radius: 10px; margin-bottom: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
     }
-    .price-val { font-size: 1.25rem; font-weight: 700; color: #9de1ff; margin: 8px 0 4px; }
+    .price-val { font-size: 1.22rem; font-weight: 700; color: #9de1ff; margin: 8px 0 4px; }
     .muted { color: var(--muted); font-size: 0.88rem; }
     .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     input, select, textarea {
-      background: rgba(11, 13, 31, 0.8); border: 1px solid var(--border);
+      background: rgba(11, 13, 31, 0.85); border: 1px solid var(--border);
       color: var(--text); border-radius: 8px; padding: 8px 12px; font-size: 0.92rem;
     }
     .badge {
       display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 0.78rem; background: rgba(139, 123, 255, 0.22); color: #cfc6ff; margin-right: 6px; margin-top: 6px;
+      font-size: 0.78rem; background: rgba(139, 123, 255, 0.22); color: #cfc6ff;
+      margin-right: 6px; margin-top: 6px;
     }
     .btn {
       padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
       background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; font-size: 0.9rem;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-del { background: #e0526a; }
     .btn-ghost { background: rgba(255,255,255,0.1); }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
       display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
     }
     .modal-bg.open { display: flex; }
@@ -120,19 +127,24 @@
     }
     .chat-btn {
       position: fixed; right: 20px; bottom: 20px; z-index: 30;
-      width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+      width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
       background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 1.4rem;
       box-shadow: 0 6px 20px rgba(88, 184, 255, 0.35);
     }
     .chat-box {
-      position: fixed; right: 20px; bottom: 82px; z-index: 30;
-      width: 300px; background: #141736; border: 1px solid var(--border);
+      position: fixed; right: 20px; bottom: 86px; z-index: 30;
+      width: 320px; background: #141736; border: 1px solid var(--border);
       border-radius: 14px; display: none; flex-direction: column; overflow: hidden;
     }
     .chat-box.open { display: flex; }
-    .chat-head { padding: 10px 14px; background: rgba(139,123,255,0.2); font-weight: 600; display: flex; justify-content: space-between; }
-    .chat-log { height: 220px; overflow-y: auto; padding: 12px; font-size: 0.88rem; }
-    .msg { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; max-width: 85%; }
+    .chat-head {
+      padding: 10px 14px; background: rgba(139,123,255,0.22);
+      font-weight: 600; display: flex; justify-content: space-between; align-items: center;
+    }
+    .chat-meta { padding: 8px 10px; border-bottom: 1px solid var(--border); background: rgba(11,13,31,0.45); }
+    .chat-meta input { width: 100%; font-size: 0.84rem; padding: 6px 10px; }
+    .chat-log { height: 210px; overflow-y: auto; padding: 12px; font-size: 0.88rem; }
+    .msg { margin-bottom: 8px; padding: 7px 10px; border-radius: 8px; max-width: 88%; word-break: break-word; }
     .msg.bot { background: rgba(255,255,255,0.08); }
     .msg.me { background: var(--accent); margin-left: auto; }
     .chat-in { display: flex; border-top: 1px solid var(--border); }
@@ -153,7 +165,7 @@
 <main class="container">
   <section class="hero">
     <h1>✦ 誓约CLUB 陪玩与代打 ✦</h1>
-    <p>第五人格 / 王者荣耀 / 陪玩加成。先看下方 3 秒计费说明，再按游戏和项目筛选；点右下角即可联系客服报单。</p>
+    <p>第五人格 / 王者荣耀 / 陪玩加成。先看下方 3 秒计费说明，再按游戏和项目筛选；点右下角即可发单到客服频道。</p>
   </section>
 
   <section id="prices">
@@ -170,7 +182,7 @@
       </div>
       <div class="guide-card">
         <div class="guide-title">③ 怎么约单</div>
-        <div class="muted">点右下角发送「游戏 + 区服 + 需求（陪玩/代打/代肝）+ 时间段」，客服会为你核对档期与最终报价。</div>
+        <div class="muted">点右下角填写 Discord 账号（可选）和「游戏 + 区服 + 需求 + 时间段」，报单会直接送到收单频道。</div>
       </div>
     </div>
 
@@ -222,7 +234,7 @@
     </div>
 
     <div id="panelView" style="display:none;">
-      <p class="muted" style="margin-bottom:12px;">纯云端模式：不存本地浏览器缓存，修改后点「保存修改」会直接写入 Cloudflare KV 并全员同步。</p>
+      <p class="muted" style="margin-bottom:12px;">纯云端模式：修改后点「保存修改」会直接写入 Cloudflare KV 并全员同步。</p>
       <h4>编辑价格表</h4>
       <div id="adminPrices" style="margin:10px 0;"></div>
       <button class="btn btn-ghost" onclick="addPriceRow()">+ 新增价格项</button>
@@ -240,27 +252,41 @@
   </div>
 </div>
 
-<button class="chat-btn" onclick="toggleChat()">💬</button>
+<button class="chat-btn" onclick="toggleChat()" aria-label="打开报单客服">💬</button>
 <div class="chat-box" id="chatBox">
   <div class="chat-head">
-    <span>在线客服</span>
+    <span>在线报单</span>
     <span style="cursor:pointer;" onclick="toggleChat()">×</span>
   </div>
+  <div class="chat-meta">
+    <input id="chatDiscord" placeholder="你的 Discord 账号 / ID（可选，方便联系）" />
+  </div>
   <div class="chat-log" id="chatLog">
-    <div class="msg bot">你好呀～想约第五人格、王者荣耀还是看加成规则？发我「游戏 + 区服 + 需求 + 时间」就可以啦！</div>
+    <div class="msg bot">你好呀～发我「游戏 + 区服 + 需求（陪玩/代打/代肝）+ 时间」即可投递到收单频道。</div>
   </div>
   <div class="chat-in">
-    <input id="chatInput" placeholder="输入消息..." onkeydown="if(event.key==='Enter')sendChat()" />
-    <button class="btn" style="border-radius:0;" onclick="sendChat()">发送</button>
+    <input id="chatInput" placeholder="输入报单内容..." onkeydown="if(event.key==='Enter')sendChat()" />
+    <button class="btn" id="chatSendBtn" style="border-radius:0;" onclick="sendChat()">发送</button>
   </div>
 </div>
 
 <script>
-  const API_DATA_URL = "https://shiyue-api.mto204762.workers.dev/api/data";
+  const API_BASE = "https://shiyue-api.mto204762.workers.dev";
+  const API_DATA_URL = `${API_BASE}/api/data`;
+  const API_CONTACT_URL = `${API_BASE}/api/contact`;
+
   let currentGame = "IDV";
   let currentKind = "ALL";
   let adminToken = "";
   let data = { prices: [], members: [] };
+
+  function escapeAttr(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
 
   function resolveGame(item) {
     const raw = String(item?.game || item?.category || item?.type || "").trim().toUpperCase();
@@ -357,14 +383,6 @@
     if (res.status === 401) throw new Error("后台密码错误（401 Unauthorized）");
     if (!res.ok) throw new Error(`保存失败（HTTP ${res.status}）`);
     return normalized;
-  }
-
-  function escapeAttr(val) {
-    return String(val ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
   }
 
   function switchGame(game, el) {
@@ -562,18 +580,34 @@
     document.getElementById("chatBox").classList.toggle("open");
   }
 
-  function sendChat() {
+  async function sendChat() {
     const input = document.getElementById("chatInput");
+    const contactInput = document.getElementById("chatDiscord");
+    const btn = document.getElementById("chatSendBtn");
     const txt = input.value.trim();
+    const discordUser = contactInput ? contactInput.value.trim() : "";
     if (!txt) return;
+
     const log = document.getElementById("chatLog");
     log.innerHTML += `<div class="msg me">${escapeAttr(txt)}</div>`;
     input.value = "";
-    setTimeout(() => {
-      log.innerHTML += `<div class="msg bot">收到啦！当前是演示自动回复，后续可以帮你接到 Discord 频道里哦。</div>`;
-      log.scrollTop = log.scrollHeight;
-    }, 400);
     log.scrollTop = log.scrollHeight;
+
+    btn.disabled = true;
+    try {
+      const res = await fetch(API_CONTACT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: txt, discordUser, page: location.href })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      log.innerHTML += `<div class="msg bot">已送到收单频道啦～接待看到后会尽快联系你。</div>`;
+    } catch {
+      log.innerHTML += `<div class="msg bot">发送失败了，请稍后再试或检查 Worker 是否已启用 /api/contact。</div>`;
+    } finally {
+      btn.disabled = false;
+      log.scrollTop = log.scrollHeight;
+    }
   }
 
   (async function init() {
