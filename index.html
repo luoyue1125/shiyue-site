@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHIYUE 誓约CLUB - 陪玩与代打</title>
+  <style>
+    :root {
+      --bg: #0b0d1f;
+      --card: rgba(24, 28, 62, 0.78);
+      --border: rgba(155, 135, 255, 0.25);
+      --accent: #8b7bff;
+      --accent2: #58b8ff;
+      --text: #f3f2ff;
+      --muted: #b0b3d6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 20% 10%, #241b5c 0%, transparent 40%),
+                  radial-gradient(circle at 80% 0%, #163268 0%, transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 24px;
+      background: rgba(11, 13, 31, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: 1px; color: #fff; }
+    .logo span { color: var(--accent2); }
+    nav a, nav button {
+      margin-left: 14px; color: var(--muted); text-decoration: none;
+      background: none; border: none; font-size: 0.95rem; cursor: pointer;
+    }
+    nav a:hover, nav button:hover { color: #fff; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 40px 20px 80px; }
+    .hero { text-align: center; padding: 50px 10px 40px; }
+    .hero h1 { font-size: 2.2rem; margin-bottom: 10px; background: linear-gradient(90deg, #b6a6ff, #6ad0ff); -webkit-background-clip: text; color: transparent; }
+    .hero p { color: var(--muted); max-width: 560px; margin: 0 auto; }
+    h2 { font-size: 1.4rem; margin: 40px 0 18px; display: flex; align-items: center; gap: 8px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .tab {
+      padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); cursor: pointer;
+    }
+    .tab.active { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; border-color: transparent; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px;
+      backdrop-filter: blur(8px);
+    }
+    .price-val { font-size: 1.35rem; font-weight: 700; color: #9de1ff; margin: 6px 0; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    input, select, textarea {
+      background: rgba(11, 13, 31, 0.8); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 8px 12px; font-size: 0.92rem;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.78rem; background: rgba(139, 123, 255, 0.22); color: #cfc6ff; margin-right: 6px; margin-top: 6px;
+    }
+    .btn {
+      padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
+      background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; font-size: 0.9rem;
+    }
+    .btn-del { background: #e0526a; }
+    .btn-ghost { background: rgba(255,255,255,0.1); }
+    /* 弹窗 */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #141736; border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto; padding: 22px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    .row input { flex: 1; min-width: 120px; }
+    /* 客服悬浮球 */
+    .chat-btn {
+      position: fixed; right: 20px; bottom: 20px; z-index: 30;
+      width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 1.4rem;
+      box-shadow: 0 6px 20px rgba(88, 184, 255, 0.35);
+    }
+    .chat-box {
+      position: fixed; right: 20px; bottom: 82px; z-index: 30;
+      width: 300px; background: #141736; border: 1px solid var(--border);
+      border-radius: 14px; display: none; flex-direction: column; overflow: hidden;
+    }
+    .chat-box.open { display: flex; }
+    .chat-head { padding: 10px 14px; background: rgba(139,123,255,0.2); font-weight: 600; display: flex; justify-content: space-between; }
+    .chat-log { height: 220px; overflow-y: auto; padding: 12px; font-size: 0.88rem; }
+    .msg { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; max-width: 85%; }
+    .msg.bot { background: rgba(255,255,255,0.08); }
+    .msg.me { background: var(--accent); margin-left: auto; }
+    .chat-in { display: flex; border-top: 1px solid var(--border); }
+    .chat-in input { flex: 1; border: none; border-radius: 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✦ SHIYUE <span>誓约CLUB</span></div>
+  <nav>
+    <a href="#prices">价格表</a>
+    <a href="#members">成员档案</a>
+    <button onclick="openAdmin()">管理</button>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>✦ 誓约CLUB 陪玩与代打 ✦</h1>
+    <p>第五人格 / 王者荣耀 娱乐陪玩、上分车队、代打代肝。点右下角即可联系在线客服预约。</p>
+  </section>
+
+  <!-- 价格表 -->
+  <section id="prices">
+    <h2>✦ 服务价格表</h2>
+    <div class="tabs">
+      <button class="tab active" onclick="switchGame('IDV', this)">第五人格 (IDV)</button>
+      <button class="tab" onclick="switchGame('HOK', this)">王者荣耀 (HOK)</button>
+    </div>
+    <div class="grid" id="priceGrid"></div>
+  </section>
+
+  <!-- 成员档案 -->
+  <section id="members">
+    <h2>✦ 成员档案</h2>
+    <div class="filters">
+      <input id="searchRole" placeholder="搜索擅长角色 / 名字..." oninput="renderMembers()" />
+      <select id="filterTier" onchange="renderMembers()">
+        <option value="">全部段位</option>
+        <option value="巅峰七阶">巅峰七阶</option>
+        <option value="六阶/七阶">六阶/七阶</option>
+        <option value="荣耀王者">荣耀王者</option>
+      </select>
+    </div>
+    <div class="grid" id="memberGrid"></div>
+  </section>
+</main>
+
+<!-- 后台管理弹窗 -->
+<div class="modal-bg" id="adminModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3>后台管理</h3>
+      <button class="btn btn-ghost" onclick="closeAdmin()">关闭</button>
+    </div>
+
+    <div id="loginView">
+      <p class="muted" style="margin-bottom:10px;">请输入管理密码（默认：<code>admin123</code>）</p>
+      <div class="row">
+        <input type="password" id="pwdInput" placeholder="输入密码" />
+        <button class="btn" onclick="checkPwd()">登录</button>
+      </div>
+    </div>
+
+    <div id="panelView" style="display:none;">
+      <p class="muted" style="margin-bottom:12px;">修改后点「保存」会立即生效（当前保存在本机浏览器里，上线后再接数据库即可全员同步）。</p>
+      <h4>编辑价格表</h4>
+      <div id="adminPrices" style="margin:10px 0;"></div>
+      <button class="btn btn-ghost" onclick="addPriceRow()">+ 新增价格项</button>
+
+      <h4 style="margin-top:20px;">编辑成员卡</h4>
+      <div id="adminMembers" style="margin:10px 0;"></div>
+      <button class="btn btn-ghost" onclick="addMemberRow()">+ 新增成员</button>
+
+      <div style="margin-top:20px;display:flex;gap:10px;">
+        <button class="btn" onclick="saveAll()">保存修改</button>
+        <button class="btn btn-ghost" onclick="resetDefault()">恢复默认</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 客服悬浮窗 -->
+<button class="chat-btn" onclick="toggleChat()">💬</button>
+<div class="chat-box" id="chatBox">
+  <div class="chat-head">
+    <span>在线客服</span>
+    <span style="cursor:pointer;" onclick="toggleChat()">×</span>
+  </div>
+  <div class="chat-log" id="chatLog">
+    <div class="msg bot">你好呀～想约第五人格还是王者荣耀？可以直接告诉我区服和时间哦！</div>
+  </div>
+  <div class="chat-in">
+    <input id="chatInput" placeholder="输入消息..." onkeydown="if(event.key==='Enter')sendChat()" />
+    <button class="btn" style="border-radius:0;" onclick="sendChat()">发送</button>
+  </div>
+</div>
+
+<script>
+  const ADMIN_PWD = "admin123"; // 默认管理密码，随时可改
+  let currentGame = "IDV";
+
+  const DEFAULT_DATA = {
+    prices: [
+      { game: "IDV", title: "娱乐匹配陪玩", price: "£6 / 小时", note: "开麦聊天、轻松玩局" },
+      { game: "IDV", title: "排位上分陪玩", price: "£8 / 小时", note: "高段位稳定带飞" },
+      { game: "IDV", title: "代打/代肝", price: "按段位报价", note: "可走 Discord 接单" },
+      { game: "HOK", title: "娱乐匹配/大乱斗", price: "£5 / 小时", note: "氛围好不压力" },
+      { game: "HOK", title: "排位上分车队", price: "£8 / 小时", note: "五排/双排均可" }
+    ],
+    members: [
+      { name: "墨染", role: "管理 / 接待", tier: "巅峰七阶", skills: "杂技演员 / 隐士", desc: "接单接待与排单管理" },
+      { name: "示例陪玩A", role: "陪玩", tier: "六阶/七阶", skills: "古董商 / 囚徒", desc: "声音好听，情绪价值拉满" },
+      { name: "示例陪玩B", role: "陪玩", tier: "荣耀王者", skills: "打野 / 射手", desc: "节奏稳，可教学" }
+    ]
+  };
+
+  let data = JSON.parse(localStorage.getItem("shiyue_data")) || structuredClone(DEFAULT_DATA);
+
+  function switchGame(game, el) {
+    currentGame = game;
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    renderPrices();
+  }
+
+  function renderPrices() {
+    const box = document.getElementById("priceGrid");
+    const list = data.prices.filter(p => p.game === currentGame);
+    box.innerHTML = list.map(p => `
+      <div class="card">
+        <div style="font-weight:700;font-size:1.05rem;">${p.title}</div>
+        <div class="price-val">${p.price}</div>
+        <div class="muted">${p.note}</div>
+      </div>
+    `).join("") || `<div class="muted">暂无价格项</div>`;
+  }
+
+  function renderMembers() {
+    const q = document.getElementById("searchRole").value.trim().toLowerCase();
+    const t = document.getElementById("filterTier").value;
+    const list = data.members.filter(m => {
+      const okTier = !t || m.tier === t;
+      const okQ = !q || (m.name + m.skills + m.role).toLowerCase().includes(q);
+      return okTier && okQ;
+    });
+    document.getElementById("memberGrid").innerHTML = list.map(m => `
+      <div class="card">
+        <div style="font-weight:700;font-size:1.1rem;">${m.name}</div>
+        <div><span class="badge">${m.role}</span><span class="badge">${m.tier}</span></div>
+        <div class="muted" style="margin-top:8px;">擅长：${m.skills}</div>
+        <div class="muted">${m.desc}</div>
+      </div>
+    `).join("") || `<div class="muted">没有找到匹配的成员</div>`;
+  }
+
+  // 后台管理
+  function openAdmin() { document.getElementById("adminModal").classList.add("open"); }
+  function closeAdmin() { document.getElementById("adminModal").classList.remove("open"); }
+  function checkPwd() {
+    if (document.getElementById("pwdInput").value === ADMIN_PWD) {
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("panelView").style.display = "block";
+      renderAdmin();
+    } else {
+      alert("密码不对哦");
+    }
+  }
+  function renderAdmin() {
+    document.getElementById("adminPrices").innerHTML = data.prices.map((p, i) => `
+      <div class="row">
+        <select onchange="data.prices[${i}].game=this.value">
+          <option ${p.game==="IDV"?"selected":""}>IDV</option>
+          <option ${p.game==="HOK"?"selected":""}>HOK</option>
+        </select>
+        <input value="${p.title}" placeholder="项目名" oninput="data.prices[${i}].title=this.value" />
+        <input value="${p.price}" placeholder="价格" oninput="data.prices[${i}].price=this.value" />
+        <input value="${p.note}" placeholder="备注" oninput="data.prices[${i}].note=this.value" />
+        <button class="btn btn-del" onclick="data.prices.splice(${i},1);renderAdmin()">删</button>
+      </div>
+    `).join("");
+
+    document.getElementById("adminMembers").innerHTML = data.members.map((m, i) => `
+      <div class="row">
+        <input value="${m.name}" placeholder="名字" oninput="data.members[${i}].name=this.value" />
+        <input value="${m.role}" placeholder="职位" oninput="data.members[${i}].role=this.value" />
+        <input value="${m.tier}" placeholder="段位" oninput="data.members[${i}].tier=this.value" />
+        <input value="${m.skills}" placeholder="擅长角色" oninput="data.members[${i}].skills=this.value" />
+        <input value="${m.desc}" placeholder="简介" oninput="data.members[${i}].desc=this.value" />
+        <button class="btn btn-del" onclick="data.members.splice(${i},1);renderAdmin()">删</button>
+      </div>
+    `).join("");
+  }
+  function addPriceRow() { data.prices.push({ game: "IDV", title: "新项目", price: "£0", note: "" }); renderAdmin(); }
+  function addMemberRow() { data.members.push({ name: "新成员", role: "陪玩", tier: "六阶/七阶", skills: "", desc: "" }); renderAdmin(); }
+  function saveAll() {
+    localStorage.setItem("shiyue_data", JSON.stringify(data));
+    renderPrices(); renderMembers();
+    alert("已保存！");
+  }
+  function resetDefault() {
+    data = structuredClone(DEFAULT_DATA);
+    localStorage.removeItem("shiyue_data");
+    renderAdmin(); renderPrices(); renderMembers();
+  }
+
+  // 客服
+  function toggleChat() { document.getElementById("chatBox").classList.toggle("open"); }
+  function sendChat() {
+    const input = document.getElementById("chatInput");
+    const txt = input.value.trim();
+    if (!txt) return;
+    const log = document.getElementById("chatLog");
+    log.innerHTML += `<div class="msg me">${txt}</div>`;
+    input.value = "";
+    setTimeout(() => {
+      log.innerHTML += `<div class="msg bot">收到啦！当前是演示自动回复，后续可以帮你接到 Discord 频道里哦。</div>`;
+      log.scrollTop = log.scrollHeight;
+    }, 400);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  renderPrices();
+  renderMembers();
+</script>
+</body>
+</html>
