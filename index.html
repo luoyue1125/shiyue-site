@@ -913,6 +913,9 @@
         lastSentFingerprint = fingerprint;
         input.value = "";
         appendChatMsg("me", txt);
+if (activeOrderKey) {
+  setTimeout(() => startOrderReplySync(activeOrderKey), 1500);
+}
       } else {
         const orderId = `order-${String(Date.now()).slice(-4)}`;
         const res = await fetch(API_CONTACT_URL, {
@@ -940,8 +943,12 @@
         saveSubmittedOrders();
         appendChatMsg("me", `[${game}/${kind}] ${txt}`);
         setActiveOrderKey(finalOrderId, true, false);
-        appendChatMsg("bot", `已建单 ${finalOrderId}～接下来直接发字即可和接待续聊。`);
+        appendChatMsg("bot", `已建单 ${finalOrderId}～同步与接待回复可能有 1–2 分钟延迟，请耐心等待，期间可直接发字续聊。`);
       }
+        if (activeOrderKey) {
+          setTimeout(() => startOrderReplySync(activeOrderKey), 1500);
+        }
+      } else {
     } catch {
       appendChatMsg("bot", isContinuation ? "续聊发送失败，请检查 Worker 是否已更新 /api/message。" : "发送失败了，请稍后再试或检查 Worker 是否已更新 /api/contact。");
     } finally {
