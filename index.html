@@ -216,6 +216,44 @@
   let adminToken = "";
   let data = { prices: [], members: [] };
 
+  function resolveGame(item) {
+    const raw = String(item?.game || item?.category || item?.type || "").trim().toUpperCase();
+    if (raw === "IDV" || raw.includes("第五人格")) return "IDV";
+    if (raw === "HOK" || raw.includes("王者")) return "HOK";
+    if (raw === "OTHER" || raw === "其他") return "OTHER";
+
+    const title = String(item?.title || item?.name || "");
+    if (/idv|第五人格/i.test(title)) return "IDV";
+    if (/hok|王者荣耀|巅峰|战力/i.test(title)) return "HOK";
+    return "OTHER";
+  }
+
+  function normalizeCloudData(json) {
+    const prices = Array.isArray(json?.prices)
+      ? json.prices.map((p, idx) => ({
+          id: p?.id || `p${idx + 1}`,
+          game: resolveGame(p),
+          title: String(p?.title || p?.name || "").trim(),
+          price: String(p?.price || "").trim(),
+          note: String(p?.note || "").trim()
+        }))
+      : [];
+
+    const members = Array.isArray(json?.members)
+      ? json.members.map((m, idx) => ({
+          id: m?.id || `m${idx + 1}`,
+          name: String(m?.name || "").trim(),
+          role: String(m?.role || "").trim(),
+          tier: String(m?.tier || "").trim(),
+          skills: String(m?.skills || "").trim(),
+          desc: String(m?.desc || m?.note || "").trim(),
+          img: String(m?.img || "").trim()
+        }))
+      : [];
+
+    return { prices, members };
+  }
+
   async function fetchCloudData() {
     const res = await fetch(API_DATA_URL, {
       method: "GET",
@@ -225,24 +263,18 @@
       throw new Error(`云端读取失败（HTTP ${res.status}）`);
     }
     const json = await res.json();
-    return {
-      prices: Array.isArray(json.prices) ? json.prices : [],
-      members: Array.isArray(json.members) ? json.members : []
-    };
+    return normalizeCloudData(json);
   }
 
   async function pushCloudData(nextData, token) {
-    const payload = {
-      prices: Array.isArray(nextData.prices) ? nextData.prices : [],
-      members: Array.isArray(nextData.members) ? nextData.members : []
-    };
+    const normalized = normalizeCloudData(nextData);
     const res = await fetch(API_DATA_URL, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(normalized)
     });
     if (res.status === 401) {
       throw new Error("后台密码错误（401 Unauthorized）");
@@ -250,7 +282,7 @@
     if (!res.ok) {
       throw new Error(`保存失败（HTTP ${res.status}）`);
     }
-    return payload;
+    return normalized;
   }
 
   function escapeAttr(val) {
@@ -270,7 +302,7 @@
 
   function renderPrices() {
     const box = document.getElementById("priceGrid");
-    const list = data.prices.filter(p => p.game === currentGame);
+    const list = data.prices.filter(p => resolveGame(p) === currentGame);
     box.innerHTML = list.map(p => `
       <div class="card">
         <div style="font-weight:700;font-size:1.05rem;">${escapeAttr(p.title)}</div>
@@ -285,16 +317,20 @@
     const t = document.getElementById("filterTier").value;
     const list = data.members.filter(m => {
       const okTier = !t || m.tier === t;
-      const okQ = !q || (m.name + m.skills + m.role).toLowerCase().includes(q);
+      const hay = `${m.name || ""} ${m.skills || ""} ${m.role || ""} ${m.desc || ""}`.toLowerCase();
+      const okQ = !q || hay.includes(q);
       return okTier && okQ;
     });
     document.getElementById("memberGrid").innerHTML = list.map(m => `
       <div class="card">
         ${m.img ? `<img class="member-img" src="${escapeAttr(m.img)}" alt="${escapeAttr(m.name)}" />` : ""}
         <div style="font-weight:700;font-size:1.1rem;">${escapeAttr(m.name)}</div>
-        <div><span class="badge">${escapeAttr(m.role)}</span><span class="badge">${escapeAttr(m.tier)}</span></div>
-        <div class="muted" style="margin-top:8px;">擅长：${escapeAttr(m.skills)}</div>
-        <div class="muted">${escapeAttr(m.desc)}</div>
+        <div>
+          ${m.role ? `<span class="badge">${escapeAttr(m.role)}</span>` : ""}
+          ${m.tier ? `<span class="badge">${escapeAttr(m.tier)}</span>` : ""}
+        </div>
+        ${m.skills ? `<div class="muted" style="margin-top:8px;">擅长：${escapeAttr(m.skills)}</div>` : ""}
+        ${m.desc ? `<div class="muted">${escapeAttr(m.desc)}</div>` : ""}
       </div>
     `).join("") || `<div class="muted">没有找到匹配的成员</div>`;
   }
@@ -329,7 +365,7 @@
       return;
     }
     try {
-      await pushCloudData(data, token);
+      data = await pushCloudData(data, token);
       adminToken = token;
       document.getElementById("loginView").style.display = "none";
       document.getElementById("panelView").style.display = "block";
@@ -340,19 +376,22 @@
   }
 
   function renderAdmin() {
-    document.getElementById("adminPrices").innerHTML = data.prices.map((p, i) => `
+    document.getElementById("adminPrices").innerHTML = data.prices.map((p, i) => {
+      const g = resolveGame(p);
+      return `
       <div class="row">
         <select onchange="data.prices[${i}].game=this.value">
-          <option value="IDV" ${p.game==="IDV"?"selected":""}>IDV</option>
-          <option value="HOK" ${p.game==="HOK"?"selected":""}>HOK</option>
-          <option value="OTHER" ${p.game==="OTHER"?"selected":""}>其他</option>
+          <option value="IDV" ${g==="IDV"?"selected":""}>IDV</option>
+          <option value="HOK" ${g==="HOK"?"selected":""}>HOK</option>
+          <option value="OTHER" ${g==="OTHER"?"selected":""}>其他</option>
         </select>
         <input value="${escapeAttr(p.title)}" placeholder="项目名" oninput="data.prices[${i}].title=this.value" />
         <input value="${escapeAttr(p.price)}" placeholder="价格" oninput="data.prices[${i}].price=this.value" />
         <input value="${escapeAttr(p.note)}" placeholder="备注" oninput="data.prices[${i}].note=this.value" />
         <button class="btn btn-del" onclick="data.prices.splice(${i},1);renderAdmin()">删</button>
       </div>
-    `).join("");
+    `;
+    }).join("");
 
     document.getElementById("adminMembers").innerHTML = data.members.map((m, i) => `
       <div class="member-edit-box">
@@ -377,12 +416,12 @@
   }
 
   function addPriceRow() {
-    data.prices.push({ game: "OTHER", title: "新项目", price: "£0", note: "" });
+    data.prices.push({ id: `p-${Date.now()}`, game: "OTHER", title: "新项目", price: "¥0", note: "" });
     renderAdmin();
   }
 
   function addMemberRow() {
-    data.members.push({ name: "新成员", role: "陪玩", tier: "六阶/七阶", skills: "", desc: "", img: "" });
+    data.members.push({ id: `m-${Date.now()}`, name: "新成员", role: "陪玩", tier: "六阶/七阶", skills: "", desc: "", img: "" });
     renderAdmin();
   }
 
