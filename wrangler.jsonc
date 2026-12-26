@@ -1,0 +1,11 @@
+{
+  "name": "shiyue-api",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-26",
+  "kv_namespaces": [
+    {
+      "binding": "SITE_KV",
+      "id": "你的_SITE_KV_命名空间_ID"
+    }
+  ]
+}
