@@ -44,7 +44,7 @@
     .hero h1 { font-size: 2.2rem; margin-bottom: 10px; background: linear-gradient(90deg, #b6a6ff, #6ad0ff); -webkit-background-clip: text; color: transparent; }
     .hero p { color: var(--muted); max-width: 560px; margin: 0 auto; }
     h2 { font-size: 1.4rem; margin: 40px 0 18px; display: flex; align-items: center; gap: 8px; }
-    .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
     .tab {
       padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--card); color: var(--muted); cursor: pointer;
@@ -135,7 +135,7 @@
 <main class="container">
   <section class="hero">
     <h1>✦ 誓约CLUB 陪玩与代打 ✦</h1>
-    <p>第五人格 / 王者荣耀 娱乐陪玩、上分车队、代打代肝。点右下角即可联系在线客服预约。</p>
+    <p>第五人格 / 王者荣耀 / 其他游戏 娱乐陪玩、上分车队、代打代肝。点右下角即可联系在线客服预约。</p>
   </section>
 
   <!-- 价格表 -->
@@ -144,6 +144,7 @@
     <div class="tabs">
       <button class="tab active" onclick="switchGame('IDV', this)">第五人格 (IDV)</button>
       <button class="tab" onclick="switchGame('HOK', this)">王者荣耀 (HOK)</button>
+      <button class="tab" onclick="switchGame('OTHER', this)">其他</button>
     </div>
     <div class="grid" id="priceGrid"></div>
   </section>
@@ -206,7 +207,7 @@
     <span style="cursor:pointer;" onclick="toggleChat()">×</span>
   </div>
   <div class="chat-log" id="chatLog">
-    <div class="msg bot">你好呀～想约第五人格还是王者荣耀？可以直接告诉我区服和时间哦！</div>
+    <div class="msg bot">你好呀～想约第五人格、王者荣耀还是其他项目？可以直接告诉我区服和时间哦！</div>
   </div>
   <div class="chat-in">
     <input id="chatInput" placeholder="输入消息..." onkeydown="if(event.key==='Enter')sendChat()" />
@@ -224,7 +225,8 @@
       { game: "IDV", title: "排位上分陪玩", price: "£8 / 小时", note: "高段位稳定带飞" },
       { game: "IDV", title: "代打/代肝", price: "按段位报价", note: "可走 Discord 接单" },
       { game: "HOK", title: "娱乐匹配/大乱斗", price: "£5 / 小时", note: "氛围好不压力" },
-      { game: "HOK", title: "排位上分车队", price: "£8 / 小时", note: "五排/双排均可" }
+      { game: "HOK", title: "排位上分车队", price: "£8 / 小时", note: "五排/双排均可" },
+      { game: "OTHER", title: "其他游戏 / 定制服务", price: "私信报价", note: "连麦陪玩、代肝、定制单均可咨询" }
     ],
     members: [
       { name: "墨染", role: "管理 / 接待", tier: "巅峰七阶", skills: "杂技演员 / 隐士", desc: "接单接待与排单管理", img: "" },
@@ -300,8 +302,9 @@
     document.getElementById("adminPrices").innerHTML = data.prices.map((p, i) => `
       <div class="row">
         <select onchange="data.prices[${i}].game=this.value">
-          <option ${p.game==="IDV"?"selected":""}>IDV</option>
-          <option ${p.game==="HOK"?"selected":""}>HOK</option>
+          <option value="IDV" ${p.game==="IDV"?"selected":""}>IDV</option>
+          <option value="HOK" ${p.game==="HOK"?"selected":""}>HOK</option>
+          <option value="OTHER" ${p.game==="OTHER"?"selected":""}>其他</option>
         </select>
         <input value="${p.title}" placeholder="项目名" oninput="data.prices[${i}].title=this.value" />
         <input value="${p.price}" placeholder="价格" oninput="data.prices[${i}].price=this.value" />
@@ -331,7 +334,7 @@
       </div>
     `).join("");
   }
-  function addPriceRow() { data.prices.push({ game: "IDV", title: "新项目", price: "£0", note: "" }); renderAdmin(); }
+  function addPriceRow() { data.prices.push({ game: "OTHER", title: "新项目", price: "£0", note: "" }); renderAdmin(); }
   function addMemberRow() { data.members.push({ name: "新成员", role: "陪玩", tier: "六阶/七阶", skills: "", desc: "", img: "" }); renderAdmin(); }
   function saveAll() {
     try {
