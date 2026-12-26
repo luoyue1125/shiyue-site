@@ -332,7 +332,7 @@
   </div>
   <div class="chat-history-bar" id="chatHistoryBar"></div>
   <div class="chat-log" id="chatLog">
-    <div class="msg bot">你好呀～首次填好上方字段并发送会建单；建单后直接发字即可续聊，点「记录」可按 Discord 找回历史工单。</div>
+    <div class="msg bot">你好呀～首次填好上方字段并发送会建单；建单后直接发字即可续聊，点「记录」可按 Discord 找回历史工单。同步与接待回复可能有 1–2 分钟延迟。</div>
   </div>
   <div class="chat-in">
     <input id="chatInput" placeholder="补充段位、角色或直接续聊..." onkeydown="if(event.key==='Enter')sendChat()" />
@@ -534,7 +534,7 @@
     };
 
     pull();
-    replyPollTimer = setInterval(pull, 4000);
+    replyPollTimer = setInterval(pull, 2500);
   }
 
   function resolveGame(item) {
@@ -849,7 +849,8 @@
     log.innerHTML += `<div class="msg ${role}">${escapeAttr(text)}</div>`;
     log.scrollTop = log.scrollHeight;
   }
-  async function sendChat() 
+
+  async function sendChat() {
     const input = document.getElementById("chatInput");
     const btn = document.getElementById("chatSendBtn");
     const game = document.getElementById("chatGame").value.trim();
@@ -857,7 +858,7 @@
     const kind = document.getElementById("chatKind").value.trim();
     const schedule = document.getElementById("chatSchedule").value.trim();
     const discordUser = document.getElementById("chatDiscord").value.trim();
-    const txt = input.value.trim(); 
+    const txt = input.value.trim();
 
     if (discordUser) {
       localStorage.setItem(DISCORD_STORAGE_KEY, discordUser);
@@ -893,7 +894,8 @@
     }
 
     btn.disabled = true;
-try {
+
+    try {
       if (isContinuation) {
         const res = await fetch(API_MESSAGE_URL, {
           method: "POST",
@@ -948,6 +950,7 @@ try {
     } finally {
       btn.disabled = false;
     }
+  }
 
   (async function init() {
     const savedDiscord = localStorage.getItem(DISCORD_STORAGE_KEY);
