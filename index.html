@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #0b0d1f;
-      --card: rgba(24, 28, 62, 0.8);
+      --card: rgba(24, 28, 62, 0.82);
       --border: rgba(155, 135, 255, 0.25);
       --accent: #8b7bff;
       --accent2: #58b8ff;
@@ -27,29 +27,29 @@
     header {
       position: sticky; top: 0; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 24px;
-      background: rgba(11, 13, 31, 0.86);
+      padding: 14px 20px;
+      background: rgba(11, 13, 31, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
-    .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: 1px; color: #fff; }
+    .logo { font-weight: 800; font-size: 1.12rem; letter-spacing: 1px; color: #fff; }
     .logo span { color: var(--accent2); }
     nav a, nav button {
       margin-left: 14px; color: var(--muted); text-decoration: none;
-      background: none; border: none; font-size: 0.95rem; cursor: pointer;
+      background: none; border: none; font-size: 0.94rem; cursor: pointer;
     }
     nav a:hover, nav button:hover { color: #fff; }
-    .container { max-width: 1040px; margin: 0 auto; padding: 38px 20px 88px; }
-    .hero { text-align: center; padding: 36px 10px 26px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 34px 18px 96px; }
+    .hero { text-align: center; padding: 30px 10px 22px; }
     .hero h1 {
-      font-size: 2.15rem; margin-bottom: 10px;
+      font-size: clamp(1.65rem, 4vw, 2.2rem); margin-bottom: 10px;
       background: linear-gradient(90deg, #b6a6ff, #6ad0ff);
       -webkit-background-clip: text; color: transparent;
     }
-    .hero p { color: var(--muted); max-width: 620px; margin: 0 auto; }
-    h2 { font-size: 1.38rem; margin: 34px 0 14px; display: flex; align-items: center; gap: 8px; }
+    .hero p { color: var(--muted); max-width: 640px; margin: 0 auto; }
+    h2 { font-size: 1.35rem; margin: 32px 0 14px; display: flex; align-items: center; gap: 8px; }
     .guide-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px; margin-bottom: 18px;
     }
     .guide-card {
@@ -57,10 +57,14 @@
       border: 1px solid var(--border);
       border-radius: 12px; padding: 14px 16px;
     }
-    .guide-title { font-weight: 700; font-size: 0.98rem; color: #dce8ff; margin-bottom: 4px; }
-    .tabs, .sub-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .guide-title { font-weight: 700; font-size: 0.96rem; color: #dce8ff; margin-bottom: 4px; }
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .tabs, .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab {
-      padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--card); color: var(--muted); cursor: pointer;
     }
     .tab.active {
@@ -68,14 +72,15 @@
       color: #fff; border-color: transparent;
     }
     .sub-tab {
-      padding: 5px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 0.86rem; cursor: pointer;
+      padding: 5px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 0.85rem; cursor: pointer;
     }
     .sub-tab.active { background: rgba(88, 184, 255, 0.22); color: #fff; border-color: var(--accent2); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 15px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px; backdrop-filter: blur(8px);
+      border-radius: 14px; padding: 17px; backdrop-filter: blur(8px);
+      display: flex; flex-direction: column;
     }
     .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
     .kind-tag {
@@ -83,15 +88,16 @@
       font-size: 0.74rem; background: rgba(88, 184, 255, 0.16); color: #9de1ff;
     }
     .member-img {
-      width: 100%; height: 180px; object-fit: cover;
+      width: 100%; height: 185px; object-fit: cover;
       border-radius: 10px; margin-bottom: 12px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.05);
     }
-    .price-val { font-size: 1.22rem; font-weight: 700; color: #9de1ff; margin: 8px 0 4px; }
+    .price-val { font-size: 1.2rem; font-weight: 700; color: #9de1ff; margin: 8px 0 4px; }
     .muted { color: var(--muted); font-size: 0.88rem; }
-    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.88rem; cursor: pointer; }
     input, select, textarea {
-      background: rgba(11, 13, 31, 0.85); border: 1px solid var(--border);
+      background: rgba(11, 13, 31, 0.88); border: 1px solid var(--border);
       color: var(--text); border-radius: 8px; padding: 8px 12px; font-size: 0.92rem;
     }
     .badge {
@@ -103,17 +109,17 @@
       padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer;
       background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; font-size: 0.9rem;
     }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-del { background: #e0526a; }
     .btn-ghost { background: rgba(255,255,255,0.1); }
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
     }
     .modal-bg.open { display: flex; }
     .modal {
       background: #141736; border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 780px; max-height: 85vh; overflow-y: auto; padding: 22px;
+      width: 100%; max-width: 780px; max-height: 86vh; overflow-y: auto; padding: 20px;
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
     .row input { flex: 1; min-width: 110px; }
@@ -126,25 +132,31 @@
       border: 1px solid var(--border); background: rgba(255,255,255,0.05);
     }
     .chat-btn {
-      position: fixed; right: 20px; bottom: 20px; z-index: 30;
+      position: fixed; right: 18px; bottom: 18px; z-index: 30;
       width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
       background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 1.4rem;
       box-shadow: 0 6px 20px rgba(88, 184, 255, 0.35);
     }
     .chat-box {
-      position: fixed; right: 20px; bottom: 86px; z-index: 30;
-      width: 320px; background: #141736; border: 1px solid var(--border);
+      position: fixed; right: 18px; bottom: 84px; z-index: 30;
+      width: min(350px, calc(100vw - 24px));
+      background: #141736; border: 1px solid var(--border);
       border-radius: 14px; display: none; flex-direction: column; overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
     }
     .chat-box.open { display: flex; }
     .chat-head {
-      padding: 10px 14px; background: rgba(139,123,255,0.22);
+      padding: 10px 14px; background: rgba(139,123,255,0.24);
       font-weight: 600; display: flex; justify-content: space-between; align-items: center;
     }
-    .chat-meta { padding: 8px 10px; border-bottom: 1px solid var(--border); background: rgba(11,13,31,0.45); }
-    .chat-meta input { width: 100%; font-size: 0.84rem; padding: 6px 10px; }
-    .chat-log { height: 210px; overflow-y: auto; padding: 12px; font-size: 0.88rem; }
-    .msg { margin-bottom: 8px; padding: 7px 10px; border-radius: 8px; max-width: 88%; word-break: break-word; }
+    .chat-form {
+      padding: 9px 10px; border-bottom: 1px solid var(--border);
+      background: rgba(11,13,31,0.55); display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .chat-form .full { grid-column: 1 / -1; }
+    .chat-form input, .chat-form select { width: 100%; font-size: 0.82rem; padding: 6px 9px; }
+    .chat-log { height: 150px; overflow-y: auto; padding: 10px 12px; font-size: 0.86rem; }
+    .msg { margin-bottom: 8px; padding: 7px 10px; border-radius: 8px; max-width: 90%; word-break: break-word; }
     .msg.bot { background: rgba(255,255,255,0.08); }
     .msg.me { background: var(--accent); margin-left: auto; }
     .chat-in { display: flex; border-top: 1px solid var(--border); }
@@ -165,7 +177,7 @@
 <main class="container">
   <section class="hero">
     <h1>✦ 誓约CLUB 陪玩与代打 ✦</h1>
-    <p>第五人格 / 王者荣耀 / 陪玩加成。先看下方 3 秒计费说明，再按游戏和项目筛选；点右下角即可发单到客服频道。</p>
+    <p>第五人格 / 王者荣耀 / 陪玩加成。先看下方 3 秒计费说明，再按游戏和项目筛选；点右下角即可填单发到收单频道。</p>
   </section>
 
   <section id="prices">
@@ -182,14 +194,21 @@
       </div>
       <div class="guide-card">
         <div class="guide-title">③ 怎么约单</div>
-        <div class="muted">点右下角填写 Discord 账号（可选）和「游戏 + 区服 + 需求 + 时间段」，报单会直接送到收单频道。</div>
+        <div class="muted">点右下角填写游戏、区服、类型、时间与补充说明，报单会直接送到收单频道。</div>
       </div>
     </div>
 
-    <div class="tabs">
-      <button class="tab active" onclick="switchGame('IDV', this)">第五人格 (IDV)</button>
-      <button class="tab" onclick="switchGame('HOK', this)">王者荣耀 (HOK)</button>
-      <button class="tab" onclick="switchGame('OTHER', this)">加成与规则</button>
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab active" onclick="switchGame('IDV', this)">第五人格 (IDV)</button>
+        <button class="tab" onclick="switchGame('HOK', this)">王者荣耀 (HOK)</button>
+        <button class="tab" onclick="switchGame('OTHER', this)">加成与规则</button>
+      </div>
+      <select id="priceSort" onchange="renderPrices()">
+        <option value="default">默认排序</option>
+        <option value="asc">价格从低到高</option>
+        <option value="desc">价格从高到低</option>
+      </select>
     </div>
 
     <div class="sub-tabs" id="subTabs">
@@ -213,6 +232,10 @@
         <option value="六阶/七阶">六阶/七阶</option>
         <option value="荣耀王者">荣耀王者</option>
       </select>
+      <label class="check-label">
+        <input type="checkbox" id="onlyWithImg" onchange="renderMembers()" />
+        仅看有头像成员
+      </label>
     </div>
     <div class="grid" id="memberGrid"><div class="muted">正在从云端加载成员档案...</div></div>
   </section>
@@ -258,14 +281,27 @@
     <span>在线报单</span>
     <span style="cursor:pointer;" onclick="toggleChat()">×</span>
   </div>
-  <div class="chat-meta">
-    <input id="chatDiscord" placeholder="你的 Discord 账号 / ID（可选，方便联系）" />
+  <div class="chat-form">
+    <select id="chatGame">
+      <option value="第五人格">第五人格</option>
+      <option value="王者荣耀">王者荣耀</option>
+      <option value="其他/加成">其他/加成</option>
+    </select>
+    <input id="chatServer" placeholder="区服（如 微信/QQ/国服）" />
+    <select id="chatKind">
+      <option value="陪玩">陪玩</option>
+      <option value="代打">代打</option>
+      <option value="代肝">代肝</option>
+      <option value="咨询">咨询</option>
+    </select>
+    <input id="chatSchedule" placeholder="时间段（如 今晚8点）" />
+    <input class="full" id="chatDiscord" placeholder="Discord 账号 / ID（填数字ID更易拉群）" />
   </div>
   <div class="chat-log" id="chatLog">
-    <div class="msg bot">你好呀～发我「游戏 + 区服 + 需求（陪玩/代打/代肝）+ 时间」即可投递到收单频道。</div>
+    <div class="msg bot">你好呀～填好上方字段并在底部写明需求（至少 4 个字），即可投递到收单频道。</div>
   </div>
   <div class="chat-in">
-    <input id="chatInput" placeholder="输入报单内容..." onkeydown="if(event.key==='Enter')sendChat()" />
+    <input id="chatInput" placeholder="补充段位、角色或预算..." onkeydown="if(event.key==='Enter')sendChat()" />
     <button class="btn" id="chatSendBtn" style="border-radius:0;" onclick="sendChat()">发送</button>
   </div>
 </div>
@@ -274,11 +310,14 @@
   const API_BASE = "https://shiyue-api.mto204762.workers.dev";
   const API_DATA_URL = `${API_BASE}/api/data`;
   const API_CONTACT_URL = `${API_BASE}/api/contact`;
+  const COOLDOWN_MS = 20000;
 
   let currentGame = "IDV";
   let currentKind = "ALL";
   let adminToken = "";
   let data = { prices: [], members: [] };
+  let lastSentAt = 0;
+  let lastSentFingerprint = "";
 
   function escapeAttr(val) {
     return String(val ?? "")
@@ -313,6 +352,11 @@
     if (kind === "GRIND") return "代肝";
     if (kind === "BOOST") return "代打";
     return "陪玩";
+  }
+
+  function extractPriceNum(price) {
+    const m = String(price || "").match(/(\d+(?:\.\d+)?)/);
+    return m ? Number(m[1]) : Number.POSITIVE_INFINITY;
   }
 
   function humanizePrice(price) {
@@ -403,6 +447,7 @@
 
   function renderPrices() {
     const box = document.getElementById("priceGrid");
+    const sortMode = document.getElementById("priceSort").value;
     const list = data.prices.filter(p => {
       const gameOk = currentGame === "OTHER"
         ? (resolveGame(p) === "OTHER" || resolveKind(p) === "ADDON")
@@ -410,6 +455,9 @@
       const kindOk = currentKind === "ALL" || resolveKind(p) === currentKind;
       return gameOk && kindOk;
     });
+
+    if (sortMode === "asc") list.sort((a, b) => extractPriceNum(a.price) - extractPriceNum(b.price));
+    if (sortMode === "desc") list.sort((a, b) => extractPriceNum(b.price) - extractPriceNum(a.price));
 
     box.innerHTML = list.map(p => {
       const k = resolveKind(p);
@@ -429,15 +477,17 @@
   function renderMembers() {
     const q = document.getElementById("searchRole").value.trim().toLowerCase();
     const t = document.getElementById("filterTier").value;
+    const onlyImg = document.getElementById("onlyWithImg").checked;
     const list = data.members.filter(m => {
       const okTier = !t || m.tier === t;
+      const okImg = !onlyImg || Boolean(m.img);
       const hay = `${m.name || ""} ${m.skills || ""} ${m.role || ""} ${m.desc || ""}`.toLowerCase();
       const okQ = !q || hay.includes(q);
-      return okTier && okQ;
+      return okTier && okImg && okQ;
     });
     document.getElementById("memberGrid").innerHTML = list.map(m => `
       <div class="card">
-        ${m.img ? `<img class="member-img" src="${escapeAttr(m.img)}" alt="${escapeAttr(m.name)}" />` : ""}
+        ${m.img ? `<img class="member-img" src="${escapeAttr(m.img)}" alt="${escapeAttr(m.name)}" onerror="this.style.display='none'" />` : ""}
         <div style="font-weight:700;font-size:1.1rem;">${escapeAttr(m.name)}</div>
         <div>
           ${m.role ? `<span class="badge">${escapeAttr(m.role)}</span>` : ""}
@@ -517,7 +567,7 @@
           <input value="${escapeAttr(m.desc)}" placeholder="简介" oninput="data.members[${i}].desc=this.value" />
         </div>
         <div class="row">
-          ${m.img ? `<img class="preview-thumb" src="${escapeAttr(m.img)}" />` : ""}
+          ${m.img ? `<img class="preview-thumb" src="${escapeAttr(m.img)}" onerror="this.style.display='none'" />` : ""}
           <input value="${escapeAttr(m.img || "")}" placeholder="图片链接（可空）" oninput="data.members[${i}].img=this.value" />
           <input type="file" accept="image/*" style="max-width:190px;" onchange="handleImageUpload(${i}, this.files[0])" />
           ${m.img ? `<button class="btn btn-ghost" onclick="data.members[${i}].img='';renderAdmin()">清图</button>` : ""}
@@ -580,33 +630,70 @@
     document.getElementById("chatBox").classList.toggle("open");
   }
 
+  function appendChatMsg(role, text) {
+    const log = document.getElementById("chatLog");
+    log.innerHTML += `<div class="msg ${role}">${escapeAttr(text)}</div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+
   async function sendChat() {
     const input = document.getElementById("chatInput");
-    const contactInput = document.getElementById("chatDiscord");
     const btn = document.getElementById("chatSendBtn");
+    const game = document.getElementById("chatGame").value.trim();
+    const server = document.getElementById("chatServer").value.trim();
+    const kind = document.getElementById("chatKind").value.trim();
+    const schedule = document.getElementById("chatSchedule").value.trim();
+    const discordUser = document.getElementById("chatDiscord").value.trim();
     const txt = input.value.trim();
-    const discordUser = contactInput ? contactInput.value.trim() : "";
-    if (!txt) return;
 
-    const log = document.getElementById("chatLog");
-    log.innerHTML += `<div class="msg me">${escapeAttr(txt)}</div>`;
-    input.value = "";
-    log.scrollTop = log.scrollHeight;
+    if (txt.length < 4) {
+      appendChatMsg("bot", "请至少写 4 个字的需求说明（如段位、角色或局数），避免发空单～");
+      return;
+    }
+    if (!server && !discordUser) {
+      appendChatMsg("bot", "请至少填一项「区服」或「Discord 账号」，方便接待联系你。");
+      return;
+    }
 
+    const now = Date.now();
+    if (now - lastSentAt < COOLDOWN_MS) {
+      const waitSec = Math.ceil((COOLDOWN_MS - (now - lastSentAt)) / 1000);
+      appendChatMsg("bot", `发送太快啦，请 ${waitSec} 秒后再试。`);
+      return;
+    }
+
+    const fingerprint = `${game}|${server}|${kind}|${schedule}|${discordUser}|${txt}`;
+    if (fingerprint === lastSentFingerprint) {
+      appendChatMsg("bot", "这条报单刚刚已经提交过啦，请勿重复发送。");
+      return;
+    }
+
+    appendChatMsg("me", `[${game}/${kind}] ${txt}`);
     btn.disabled = true;
+
     try {
       const res = await fetch(API_CONTACT_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: txt, discordUser, page: location.href })
+        body: JSON.stringify({
+          message: txt,
+          discordUser,
+          game,
+          server,
+          kind,
+          schedule,
+          page: location.href
+        })
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      log.innerHTML += `<div class="msg bot">已送到收单频道啦～接待看到后会尽快联系你。</div>`;
+      lastSentAt = Date.now();
+      lastSentFingerprint = fingerprint;
+      input.value = "";
+      appendChatMsg("bot", "已送到收单频道啦～接待看到后会尽快联系你。");
     } catch {
-      log.innerHTML += `<div class="msg bot">发送失败了，请稍后再试或检查 Worker 是否已启用 /api/contact。</div>`;
+      appendChatMsg("bot", "发送失败了，请稍后再试或检查 Worker 是否已更新 /api/contact。");
     } finally {
       btn.disabled = false;
-      log.scrollTop = log.scrollHeight;
     }
   }
 
